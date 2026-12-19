@@ -118,3 +118,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:26px 19px 20px;
 }
 @media(max-width:420px){.hero-actions .btn{width:100%}.hero-meta>span+span::before{display:none}.tech-grid{grid-template-columns:1fr}.key{height:43px}.demo-footer{font-size:10px}.demo-heading h2{font-size:13px}.demo{padding:15px}.server-status{font-size:10px}.result{font-size:32px}.nav nav{gap:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+/* La navegación admite nuevas secciones sin desbordarse en móvil. */
+@media(max-width:760px){.nav nav{flex-wrap:wrap;gap:8px 20px}.nav nav a{white-space:nowrap}}

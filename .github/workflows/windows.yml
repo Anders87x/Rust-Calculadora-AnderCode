@@ -60,6 +60,16 @@ jobs:
             foreach ($asset in @("kanban.css", "kanban.js")) {
               if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso Kanban no disponible" }
             }
+            # La interfaz Swagger y sus recursos deben servirse localmente.
+            $swagger = Invoke-WebRequest "http://127.0.0.1:38080/swagger-ui/"
+            if ($swagger.StatusCode -ne 200 -or $swagger.Content -notmatch "Swagger UI") { throw "Swagger UI no disponible" }
+            foreach ($asset in @("swagger-ui.css", "swagger-ui-bundle.js")) {
+              if ((Invoke-WebRequest "http://127.0.0.1:38080/swagger-ui/$asset").StatusCode -ne 200) { throw "Recurso Swagger no disponible" }
+            }
+            $spec = Invoke-RestMethod "http://127.0.0.1:38080/api-docs/openapi.json"
+            if ($spec.info.title -ne "AnderCode API REST") { throw "OpenAPI incorrecto" }
+            if (-not $spec.paths.'/api/kanban/tareas'.get -or -not $spec.paths.'/api/kanban/tareas'.post -or -not $spec.paths.'/api/kanban/tareas/{id}'.put -or -not $spec.paths.'/api/kanban/tareas/{id}'.delete -or -not $spec.paths.'/api/kanban/tareas/{id}/estado'.patch) { throw "Documentación de Kanban incompleta" }
+            if (-not $spec.paths.'/api/calcular'.post -or -not $spec.paths.'/api/proyecto'.get) { throw "Documentación de proyecto incompleta" }
             $api = "http://127.0.0.1:38080/api/kanban/tareas"
             $body = @{title="Tarea CI"; description="Prueba SQLite"; priority="medium"; status="todo"} | ConvertTo-Json
             $task = Invoke-RestMethod $api -Method Post -ContentType "application/json" -Body $body

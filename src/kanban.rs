@@ -10,6 +10,7 @@ use axum::{
 };
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
+use utoipa::{OpenApi, ToSchema};
 
 const HTML: &str = include_str!("../web/kanban.html");
 const CSS: &str = include_str!("../web/kanban.css");
@@ -55,28 +56,53 @@ impl Database {
     }
 }
 
-#[derive(Debug, Serialize)]
+/// Tarea guardada en SQLite.
+#[derive(Debug, Serialize, ToSchema)]
 struct Task {
+    /// Identificador único generado al crear la tarea.
+    #[schema(example = 1)]
     id: i64,
+    #[schema(example = "Aprender Rust")]
     title: String,
+    #[schema(example = "Crear una API REST con Axum")]
     description: String,
+    /// Prioridad: low, medium o high.
+    #[schema(example = "medium", pattern = "^(low|medium|high)$")]
     priority: String,
+    /// Columna Kanban: todo, doing o done.
+    #[schema(example = "todo", pattern = "^(todo|doing|done)$")]
     status: String,
+    /// Fecha de creación en UTC (ISO 8601).
+    #[schema(example = "2026-12-18T15:00:00.000Z")]
     created_at: String,
+    /// Última actualización en UTC (ISO 8601).
+    #[schema(example = "2026-12-18T15:00:00.000Z")]
     updated_at: String,
 }
 
-#[derive(Deserialize)]
+/// Datos necesarios para crear o editar una tarea.
+#[derive(Deserialize, ToSchema)]
 struct TaskInput {
+    /// El título se recorta antes de validarse y no puede estar vacío.
+    #[schema(min_length = 1, max_length = 120, example = "Aprender Rust")]
     title: String,
+    /// Descripción opcional (máximo 2000 caracteres).
     #[serde(default)]
+    #[schema(max_length = 2000, example = "Crear una API REST con Axum")]
     description: String,
+    /// Valores permitidos: low (baja), medium (media), high (alta).
+    #[schema(pattern = "^(low|medium|high)$", example = "medium")]
     priority: String,
+    /// Valores permitidos: todo (pendiente), doing (en progreso), done (completado).
+    #[schema(pattern = "^(todo|doing|done)$", example = "todo")]
     status: String,
 }
 
-#[derive(Deserialize)]
+/// Cambiar únicamente la columna de una tarea.
+#[derive(Deserialize, ToSchema)]
 struct StatusInput {
+    /// Valores permitidos: todo, doing, done.
+    #[schema(pattern = "^(todo|doing|done)$", example = "doing")]
     status: String,
 }
 
@@ -86,8 +112,10 @@ struct ApiError {
     message: &'static str,
 }
 
-#[derive(Serialize)]
+/// Error de validación, búsqueda o acceso a SQLite.
+#[derive(Serialize, ToSchema)]
 struct ErrorBody {
+    #[schema(example = "La tarea ya no existe.")]
     error: &'static str,
 }
 
@@ -240,10 +268,31 @@ where
     })?
 }
 
+/// Listar todas las tareas del Kanban.
+#[utoipa::path(
+    get, path = "/api/kanban/tareas", tag = "Kanban", operation_id = "listarTareas",
+    responses(
+        (status = 200, description = "Tareas ordenadas por última actualización", body = [Task]),
+        (status = 500, description = "Error al acceder a SQLite", body = ErrorBody)
+    )
+)]
 async fn list(State(database): State<Database>) -> Result<Json<Vec<Task>>, ApiError> {
     with_db(database, |connection| list_tasks(connection)).await.map(Json)
 }
 
+/// Crear una tarea y guardarla en SQLite.
+#[utoipa::path(
+    post, path = "/api/kanban/tareas", tag = "Kanban", operation_id = "crearTarea",
+    request_body = TaskInput,
+    responses(
+        (status = 201, description = "Tarea creada", body = Task),
+        (status = 400, description = "Datos inválidos o JSON malformado", content((ErrorBody = "application/json"), (String = "text/plain"))),
+        (status = 413, description = "Cuerpo de solicitud superior a 16 KiB", body = String, content_type = "text/plain"),
+        (status = 415, description = "Content-Type debe ser application/json", body = String, content_type = "text/plain"),
+        (status = 422, description = "JSON con campos faltantes o tipos inválidos", body = String, content_type = "text/plain"),
+        (status = 500, description = "Error al acceder a SQLite", body = ErrorBody)
+    )
+)]
 async fn create(
     State(database): State<Database>,
     Json(input): Json<TaskInput>,
@@ -252,6 +301,21 @@ async fn create(
     Ok((StatusCode::CREATED, Json(task)))
 }
 
+/// Editar los datos completos de una tarea existente.
+#[utoipa::path(
+    put, path = "/api/kanban/tareas/{id}", tag = "Kanban", operation_id = "editarTarea",
+    params(("id" = i64, Path, description = "ID de una tarea existente")),
+    request_body = TaskInput,
+    responses(
+        (status = 200, description = "Tarea actualizada", body = Task),
+        (status = 400, description = "Datos inválidos o JSON malformado", content((ErrorBody = "application/json"), (String = "text/plain"))),
+        (status = 404, description = "No existe la tarea con ese ID", body = ErrorBody),
+        (status = 413, description = "Cuerpo de solicitud superior a 16 KiB", body = String, content_type = "text/plain"),
+        (status = 415, description = "Content-Type debe ser application/json", body = String, content_type = "text/plain"),
+        (status = 422, description = "JSON con campos faltantes o tipos inválidos", body = String, content_type = "text/plain"),
+        (status = 500, description = "Error al acceder a SQLite", body = ErrorBody)
+    )
+)]
 async fn edit(
     State(database): State<Database>,
     Path(id): Path<i64>,
@@ -260,6 +324,21 @@ async fn edit(
     with_db(database, move |connection| update_task(connection, id, input)).await.map(Json)
 }
 
+/// Mover una tarea a otra columna.
+#[utoipa::path(
+    patch, path = "/api/kanban/tareas/{id}/estado", tag = "Kanban", operation_id = "moverTarea",
+    params(("id" = i64, Path, description = "ID de una tarea existente")),
+    request_body = StatusInput,
+    responses(
+        (status = 200, description = "Estado actualizado", body = Task),
+        (status = 400, description = "Datos inválidos o JSON malformado", content((ErrorBody = "application/json"), (String = "text/plain"))),
+        (status = 404, description = "No existe la tarea con ese ID", body = ErrorBody),
+        (status = 413, description = "Cuerpo de solicitud superior a 16 KiB", body = String, content_type = "text/plain"),
+        (status = 415, description = "Content-Type debe ser application/json", body = String, content_type = "text/plain"),
+        (status = 422, description = "JSON con campos faltantes o tipos inválidos", body = String, content_type = "text/plain"),
+        (status = 500, description = "Error al acceder a SQLite", body = ErrorBody)
+    )
+)]
 async fn change_status(
     State(database): State<Database>,
     Path(id): Path<i64>,
@@ -268,6 +347,17 @@ async fn change_status(
     with_db(database, move |connection| move_task(connection, id, input.status)).await.map(Json)
 }
 
+/// Eliminar permanentemente una tarea de SQLite.
+#[utoipa::path(
+    delete, path = "/api/kanban/tareas/{id}", tag = "Kanban", operation_id = "eliminarTarea",
+    params(("id" = i64, Path, description = "ID de una tarea existente")),
+    responses(
+        (status = 204, description = "Tarea eliminada; no hay cuerpo de respuesta"),
+        (status = 400, description = "El ID no es un entero válido", body = String, content_type = "text/plain"),
+        (status = 404, description = "No existe la tarea con ese ID", body = ErrorBody),
+        (status = 500, description = "Error al acceder a SQLite", body = ErrorBody)
+    )
+)]
 async fn delete_task(
     State(database): State<Database>,
     Path(id): Path<i64>,
@@ -275,6 +365,15 @@ async fn delete_task(
     with_db(database, move |connection| remove_task(connection, id)).await?;
     Ok(StatusCode::NO_CONTENT)
 }
+
+/// OpenAPI del módulo Kanban, generado a partir de sus propios modelos y rutas.
+#[derive(OpenApi)]
+#[openapi(
+    paths(list, create, edit, change_status, delete_task),
+    components(schemas(Task, TaskInput, StatusInput, ErrorBody)),
+    tags((name = "Kanban", description = "CRUD de tareas guardadas en SQLite. Las operaciones de escritura modifican datos reales."))
+)]
+pub struct KanbanApi;
 
 pub fn router(database: Database) -> Router {
     Router::new()

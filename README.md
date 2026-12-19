@@ -151,6 +151,24 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3000/api/kanban/tareas" -Method Post -C
 
 El tablero está pensado para uso local y no incorpora autenticación ni usuarios separados. El servidor sigue escuchando en `127.0.0.1` de forma predeterminada; no lo expongas públicamente sin añadir acceso autenticado y controles de seguridad.
 
+## Documentación OpenAPI + Swagger UI
+
+La documentación se genera en Rust mediante `utoipa` y se visualiza con Swagger UI. Desde el portal principal y el tablero Kanban encontrarás el enlace **Swagger API**.
+
+- Interfaz: [http://127.0.0.1:3000/swagger-ui/](http://127.0.0.1:3000/swagger-ui/)
+- Acceso corto: [http://127.0.0.1:3000/swagger](http://127.0.0.1:3000/swagger)
+- Especificación OpenAPI JSON: [http://127.0.0.1:3000/api-docs/openapi.json](http://127.0.0.1:3000/api-docs/openapi.json)
+
+Incluye las cinco operaciones de Kanban, la API de la calculadora y la información del proyecto. Selecciona un método, pulsa **Try it out**, introduce los parámetros o el JSON y pulsa **Execute**. Las operaciones de escritura de Kanban modifican la base de datos real, así que utiliza tareas de prueba.
+
+La documentación se declara junto a cada handler mediante `#[utoipa::path(...)]` y los modelos mediante `#[derive(ToSchema)]`. Al añadir o modificar un endpoint, actualiza sus atributos y recompila el servidor. Swagger UI se incluye mediante la característica `vendored` de `utoipa-swagger-ui`, evitando la descarga de sus recursos desde una CDN durante la ejecución.
+
+Para comprobar la documentación en las pruebas:
+
+```powershell
+cargo test --no-default-features --features web
+```
+
 ## Organización del proyecto
 
 ```text
