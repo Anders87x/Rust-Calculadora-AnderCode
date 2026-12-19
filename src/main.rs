@@ -88,7 +88,7 @@ impl CalculatorApp {
     fn show_display(&self, ui: &mut egui::Ui) {
         egui::Frame::new()
             .fill(PANEL)
-            .stroke(Stroke::new(1.0, BORDER))
+            .stroke(Stroke::new(1.0_f32, BORDER))
             .corner_radius(12u8)
             .inner_margin(14i8)
             .show(ui, |ui| {
@@ -169,7 +169,7 @@ impl CalculatorApp {
                                 .color(color),
                         )
                         .fill(fill)
-                        .stroke(Stroke::new(1.0, BORDER))
+                        .stroke(Stroke::new(1.0_f32, BORDER))
                         .corner_radius(9u8);
 
                         if ui.add_sized([width, 52.0], button).clicked() && !keyboard_handled {
