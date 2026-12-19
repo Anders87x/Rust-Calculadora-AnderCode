@@ -1,0 +1,22 @@
+# Archivos de compilación de Rust
+/target/
+
+# Archivos de respaldo
+**/*.rs.bk
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Editores de código
+.vscode/
+.idea/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Archivos de depuración
+*.pdb
