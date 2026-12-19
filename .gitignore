@@ -20,3 +20,10 @@ Desktop.ini
 
 # Archivos de depuración
 *.pdb
+
+# Base de datos local Kanban (no publicar datos personales)
+/data/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal

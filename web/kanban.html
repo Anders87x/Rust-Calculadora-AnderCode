@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Organiza y administra tus tareas con el tablero Kanban de AnderCode, desarrollado con Rust y SQLite.">
+  <meta name="theme-color" content="#10151e">
+  <title>Kanban · AnderCode</title>
+  <link rel="stylesheet" href="/kanban.css">
+  <script src="/kanban.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="brand" aria-label="AnderCode, inicio"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Ander<span>Code</span></span></a>
+    <span class="separator"></span>
+    <span class="workspace-label">Kanban</span>
+    <a href="/" class="back-link"><span aria-hidden="true">←</span> Volver al portal</a>
+  </div>
+</header>
+<main class="workspace">
+  <section class="page-heading">
+    <div>
+      <div class="breadcrumb"><a href="/">Proyectos</a><span aria-hidden="true">/</span><span>Kanban</span></div>
+      <h1>Tablero de tareas</h1>
+      <p>Organiza tus proyectos, visualiza el progreso y completa tus objetivos.</p>
+    </div>
+    <button type="button" class="btn primary" id="new-task"><span aria-hidden="true">＋</span> Nueva tarea</button>
+  </section>
+
+  <section class="overview" aria-label="Resumen del tablero">
+    <article class="metric total"><span class="metric-indicator"></span><div><span class="metric-label">Total de tareas</span><strong id="total-count">0</strong></div></article>
+    <article class="metric pending"><span class="metric-indicator"></span><div><span class="metric-label">Pendientes</span><strong id="todo-count">0</strong></div></article>
+    <article class="metric active"><span class="metric-indicator"></span><div><span class="metric-label">En progreso</span><strong id="doing-count">0</strong></div></article>
+    <article class="metric complete"><span class="metric-indicator"></span><div><span class="metric-label">Completadas</span><strong id="done-count">0</strong></div></article>
+  </section>
+
+  <section class="board-section" aria-label="Tablero Kanban">
+    <div class="board-toolbar">
+      <div class="board-heading"><h2>Vista Kanban</h2><span id="visible-count" class="muted">0 tareas</span></div>
+      <div class="filters">
+        <label class="search-wrap"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Buscar tareas..." aria-label="Buscar tareas"></label>
+        <label><select id="priority-filter" aria-label="Filtrar prioridad"><option value="all">Todas las prioridades</option><option value="high">Alta</option><option value="medium">Media</option><option value="low">Baja</option></select></label>
+        <button class="btn secondary refresh" id="refresh" type="button" title="Actualizar tablero"><span aria-hidden="true">↻</span> <span>Actualizar</span></button>
+      </div>
+    </div>
+    <p class="board-hint">Arrastra las tarjetas para cambiar su estado o utiliza el selector de cada tarea.</p>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div class="board" id="board" aria-busy="true">
+      <section class="column" data-status="todo" aria-labelledby="todo-title">
+        <header class="column-head"><div><span class="status-dot todo-dot" aria-hidden="true"></span><h3 id="todo-title">Pendiente</h3><span class="column-count" data-count="todo">0</span></div><button type="button" class="icon-button new-column" data-new="todo" aria-label="Crear tarea pendiente">＋</button></header>
+        <div class="column-list" data-list="todo"></div>
+      </section>
+      <section class="column" data-status="doing" aria-labelledby="doing-title">
+        <header class="column-head"><div><span class="status-dot doing-dot" aria-hidden="true"></span><h3 id="doing-title">En progreso</h3><span class="column-count" data-count="doing">0</span></div><button type="button" class="icon-button new-column" data-new="doing" aria-label="Crear tarea en progreso">＋</button></header>
+        <div class="column-list" data-list="doing"></div>
+      </section>
+      <section class="column" data-status="done" aria-labelledby="done-title">
+        <header class="column-head"><div><span class="status-dot done-dot" aria-hidden="true"></span><h3 id="done-title">Completado</h3><span class="column-count" data-count="done">0</span></div><button type="button" class="icon-button new-column" data-new="done" aria-label="Crear tarea completada">＋</button></header>
+        <div class="column-list" data-list="done"></div>
+      </section>
+    </div>
+  </section>
+
+  <footer class="footer"><span>AnderCode · Rust + Axum + SQLite</span><span id="storage-status" class="storage-status"><span class="status-dot"></span> Conectando con SQLite…</span></footer>
+</main>
+
+<dialog id="task-dialog" class="modal" aria-labelledby="dialog-title">
+  <form id="task-form">
+    <div class="modal-header"><div><h2 id="dialog-title">Nueva tarea</h2><p id="dialog-subtitle">Completa la información de tu tarea.</p></div><button type="button" class="icon-button close-dialog" aria-label="Cerrar">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="task-id">
+      <label for="task-title">Título <span class="required">*</span></label>
+      <input id="task-title" name="title" type="text" maxlength="120" placeholder="Ej. Crear mi primera API REST" required>
+      <label for="task-description">Descripción</label>
+      <textarea id="task-description" name="description" rows="4" maxlength="2000" placeholder="Detalles, objetivos o pendientes…"></textarea>
+      <div class="form-grid">
+        <div><label for="task-priority">Prioridad</label><select id="task-priority" name="priority"><option value="low">Baja</option><option value="medium" selected>Media</option><option value="high">Alta</option></select></div>
+        <div><label for="task-status">Estado</label><select id="task-status" name="status"><option value="todo">Pendiente</option><option value="doing">En progreso</option><option value="done">Completado</option></select></div>
+      </div>
+      <p id="form-error" class="form-error" role="alert"></p>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn secondary close-dialog">Cancelar</button><button type="submit" class="btn primary" id="save-task">Guardar tarea</button></div>
+  </form>
+</dialog>
+
+<dialog id="delete-dialog" class="modal delete-modal" aria-labelledby="delete-title">
+  <form id="delete-form">
+    <div class="modal-header"><div><h2 id="delete-title">Eliminar tarea</h2><p>Esta acción no se puede deshacer.</p></div><button type="button" class="icon-button close-delete" aria-label="Cerrar">×</button></div>
+    <div class="modal-body"><p>¿Deseas eliminar <strong id="delete-name"></strong>?</p><p id="delete-error" class="form-error" role="alert"></p></div>
+    <div class="modal-footer"><button type="button" class="btn secondary close-delete">Cancelar</button><button type="submit" class="btn danger" id="confirm-delete">Eliminar</button></div>
+  </form>
+</dialog>
+<noscript><p class="no-script">Este tablero necesita JavaScript para comunicarse con el servidor Rust.</p></noscript>
+</body>
+</html>

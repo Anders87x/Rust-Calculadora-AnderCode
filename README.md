@@ -1,6 +1,6 @@
 # AnderCode — Rust 🦀
 
-Dos aplicaciones sobre el proyecto original `hola_rust`: una calculadora de escritorio con egui/eframe y una web de presentación de AnderCode con Axum/Tokio. Ambas reutilizan el motor de cálculo en Rust. La aplicación de escritorio no requiere tecnologías web.
+Aplicaciones sobre el proyecto original `hola_rust`: una calculadora de escritorio con egui/eframe y una web de presentación de AnderCode con Axum/Tokio. La calculadora de escritorio y su demo web reutilizan el motor de cálculo en Rust. El portal incluye además un Kanban con SQLite. La aplicación de escritorio no requiere tecnologías web.
 
 ## Aplicación de escritorio
 
@@ -106,6 +106,51 @@ cargo build --release --no-default-features --features web --bin andercode_web
 
 Los recursos HTML, CSS y JavaScript se incluyen en el ejecutable al compilar. Las características opcionales de Cargo permiten compilar el servidor sin eframe. `cargo run` continúa iniciando la aplicación de escritorio.
 
+## Tablero Kanban con SQLite
+
+Desde el portal entra en **Kanban** o abre [http://127.0.0.1:3000/kanban](http://127.0.0.1:3000/kanban).
+
+- CRUD de tareas con título, descripción, prioridad y estado.
+- Tres columnas: Pendiente, En progreso y Completado.
+- Arrastrar y soltar entre columnas en escritorio, selector de estado en cualquier pantalla.
+- Búsqueda, filtro de prioridad y contadores.
+- Guardado automático en SQLite mediante `rusqlite` (SQLite incorporado, no requiere instalar un servicio de base de datos).
+
+El comando del servidor web permanece igual:
+
+```powershell
+cargo run --no-default-features --features web --bin andercode_web
+```
+
+Al iniciar se crea automáticamente el archivo `data/kanban.sqlite3` en el directorio de trabajo. El esquema se aplica sin eliminar tareas existentes. La base de datos y sus archivos auxiliares están ignorados por Git. No borres el archivo si deseas conservar tus tareas. Para hacer una copia sencilla, detén el servidor y copia el archivo (conserva también los archivos auxiliares si existen).
+
+Ruta de base de datos opcional:
+
+```powershell
+$env:ANDERCODE_KANBAN_DB = "C:\\datos\\kanban.sqlite3"
+cargo run --no-default-features --features web --bin andercode_web
+```
+
+### API Kanban
+
+| Método | Ruta | Operación |
+|---|---|---|
+| GET | /kanban | Interfaz del tablero |
+| GET | /api/kanban/tareas | Listar tareas |
+| POST | /api/kanban/tareas | Crear tarea |
+| PUT | /api/kanban/tareas/{id} | Editar tarea |
+| PATCH | /api/kanban/tareas/{id}/estado | Cambiar estado |
+| DELETE | /api/kanban/tareas/{id} | Eliminar tarea |
+
+Los estados válidos son `todo`, `doing` y `done`, y las prioridades `low`, `medium` y `high`. Ejemplo de creación:
+
+```powershell
+$task = @{ title = "Aprender Rust"; description = "Probar el tablero"; priority = "medium"; status = "todo" } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://127.0.0.1:3000/api/kanban/tareas" -Method Post -ContentType "application/json" -Body $task
+```
+
+El tablero está pensado para uso local y no incorpora autenticación ni usuarios separados. El servidor sigue escuchando en `127.0.0.1` de forma predeterminada; no lo expongas públicamente sin añadir acceso autenticado y controles de seguridad.
+
 ## Organización del proyecto
 
 ```text
@@ -117,12 +162,16 @@ hola_rust/
 │   ├── main.rs                 # Ventana gráfica de escritorio
 │   ├── lib.rs                  # Biblioteca compartida
 │   ├── calculator.rs           # Estado, operaciones y pruebas unitarias
+│   ├── kanban.rs                # Persistencia SQLite y API Kanban
 │   └── bin/
 │       └── andercode_web.rs    # Servidor Axum, rutas y API
 └── web/
     ├── index.html              # Presentación
     ├── styles.css              # Diseño adaptable
-    └── app.js                  # Eventos y peticiones HTTP
+    ├── app.js                  # Eventos y peticiones HTTP
+    ├── kanban.html             # Tablero Kanban
+    ├── kanban.css              # Estilos del tablero
+    └── kanban.js               # CRUD y drag & drop
 ```
 
 `eframe` abre y administra la ventana y `egui` dibuja sus componentes. La estructura `Calculator` centraliza el estado y la lógica para que el programa sea fácil de estudiar y ampliar.

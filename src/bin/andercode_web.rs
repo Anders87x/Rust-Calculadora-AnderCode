@@ -5,7 +5,8 @@ use axum::{
     response::Html,
     routing::{get, post},
 };
-use hola_rust::calculator::Calculator;
+use hola_rust::{calculator::Calculator, kanban};
+use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 const INDEX: &str = include_str!("../../web/index.html");
@@ -33,7 +34,7 @@ struct CalculateResponse {
     error: Option<&'static str>,
 }
 
-fn app() -> Router {
+fn app(database: kanban::Database) -> Router {
     Router::new()
         .route("/", get(|| async { Html(INDEX) }))
         .route(
@@ -48,6 +49,7 @@ fn app() -> Router {
         )
         .route("/api/proyecto", get(project_info))
         .route("/api/calcular", post(calculate))
+        .merge(kanban::router(database))
         .layer(DefaultBodyLimit::max(16 * 1024))
 }
 
@@ -94,13 +96,19 @@ fn evaluate(keys: &[String]) -> Result<CalculateResponse, (StatusCode, &'static 
 }
 
 #[tokio::main]
-async fn main() -> std::io::Result<()> {
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Por defecto escucha solo en el equipo local.
     let address = std::env::var("ANDERCODE_WEB_ADDR")
         .unwrap_or_else(|_| "127.0.0.1:3000".to_owned());
+    let database_path = std::env::var_os("ANDERCODE_KANBAN_DB")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("data/kanban.sqlite3"));
+    let database = kanban::Database::initialize(database_path.clone())?;
     let listener = tokio::net::TcpListener::bind(&address).await?;
     println!("AnderCode Web disponible en http://{}", listener.local_addr()?);
-    axum::serve(listener, app()).await
+    println!("Base de datos Kanban: {}", database_path.display());
+    axum::serve(listener, app(database)).await?;
+    Ok(())
 }
 
 #[cfg(test)]

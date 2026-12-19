@@ -8,13 +8,14 @@ default-run = "hola_rust"
 [features]
 default = ["desktop"]
 desktop = ["dep:eframe"]
-web = ["dep:axum", "dep:tokio", "dep:serde"]
+web = ["dep:axum", "dep:tokio", "dep:serde", "dep:rusqlite"]
 
 [dependencies]
 eframe = { version = "=0.33.3", default-features = false, features = ["default_fonts", "glow", "x11"], optional = true }
 axum = { version = "=0.8.9", optional = true }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"], optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
+rusqlite = { version = "=0.37.0", features = ["bundled"], optional = true }
 
 [[bin]]
 name = "hola_rust"
