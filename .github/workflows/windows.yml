@@ -1,0 +1,30 @@
+name: Calculadora Windows
+
+on:
+  push:
+    branches:
+      - feature/calculadora-desktop
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Obtener codigo
+        uses: actions/checkout@v4
+      - name: Preparar Rust estable
+        run: rustup update stable
+      - name: Pruebas unitarias
+        run: cargo +stable test
+      - name: Compilar ejecutable optimizado
+        run: cargo +stable build --release
+      - name: Guardar ejecutable y versiones de dependencias
+        uses: actions/upload-artifact@v4
+        with:
+          name: calculadora-andercode-windows
+          path: |
+            target/release/hola_rust.exe
+            Cargo.lock
+          if-no-files-found: error

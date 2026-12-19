@@ -2,5 +2,7 @@
 name = "hola_rust"
 version = "0.1.0"
 edition = "2024"
+description = "Calculadora de escritorio AnderCode desarrollada en Rust"
 
 [dependencies]
+eframe = { version = "=0.33.3", default-features = false, features = ["default_fonts", "glow", "x11"] }
