@@ -1,6 +1,9 @@
-//! Componentes compartidos por el escritorio y el servidor web.
+//! AnderCode: lógica de negocio compartida y aplicaciones habilitadas por Cargo.
 
 pub mod calculator;
 
+#[cfg(feature = "desktop")]
+pub mod desktop;
+
 #[cfg(feature = "web")]
-pub mod kanban;
+pub mod web;

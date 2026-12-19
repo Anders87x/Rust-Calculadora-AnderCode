@@ -1,0 +1,74 @@
+# Arquitectura de AnderCode Rust
+
+Este proyecto es una colección de ejemplos educativos que comparte un mismo repositorio y paquete Cargo. Se usa una arquitectura modular por funcionalidad, con separación de capas donde aporta valor. No necesitamos un workspace de múltiples crates todavía: podemos adoptarlo si los ejemplos llegan a requerir ciclos de publicación o dependencias independientes.
+
+## Aplicaciones y lógica compartida
+
+- `src/main.rs`: punto de entrada del ejecutable de escritorio `hola_rust`.
+- `src/desktop/`: vistas gráficas y manejo de eventos de egui/eframe.
+- `src/bin/andercode_web.rs`: punto de entrada de `andercode_web`.
+- `src/calculator.rs`: motor y pruebas unitarias independientes de Axum y egui. Lo usan ambas aplicaciones.
+- `src/lib.rs`: declara los módulos y habilita las aplicaciones mediante las características opcionales `desktop` y `web`.
+
+## Servidor web
+
+```mermaid
+flowchart TD
+    Browser[Navegador] --> App[Router Axum]
+    App --> Portal[Módulo portal]
+    App --> CalcAPI[Módulo calculadora]
+    CalcAPI --> CalcCore[Motor calculator.rs]
+    App --> Controller[Kanban: controller]
+    Controller --> Service[Kanban: service]
+    Service --> Repo[Kanban: repository]
+    Repo --> DB[(SQLite)]
+    App --> Docs[Swagger UI / OpenAPI]
+    Desktop[Aplicación de escritorio] --> CalcCore
+```
+
+- `config.rs`: dirección de escucha y ubicación de SQLite, configurables sin cambiar el código.
+- `app.rs`: combina routers de módulos y configura el límite del cuerpo HTTP.
+- `docs.rs`: combina las especificaciones OpenAPI de cada módulo y sirve Swagger UI.
+- `shared/database.rs`: apertura de conexiones SQLite con espera de bloqueo, WAL y ejecución de E/S síncrona en hilos de bloqueo de Tokio.
+- `shared/error.rs`: formato y conversión común de errores de la API.
+- `modules/`: contiene los ejemplos web. No coloca reglas de negocio o SQL directamente en el arranque del servidor.
+- `web/`: recursos de interfaz agrupados por ejemplo. Se incorporan al ejecutable en la compilación usando `include_str!`; no es necesario copiar los recursos junto al EXE.
+
+## Capas de un ejemplo con base de datos: Kanban
+
+| Archivo | Responsabilidad |
+|---|---|
+| `mod.rs` | Une las rutas de UI y API, registra el estado de SQLite y expone la inicialización del módulo. |
+| `controller.rs` | Extrae parámetros y JSON, devuelve respuestas HTTP y declara los endpoints Swagger. |
+| `service.rs` | Aplica validaciones, normaliza datos y coordina las operaciones del repositorio. |
+| `models.rs` | Entidades y DTO de entrada/salida con Serde y esquemas OpenAPI. |
+| `repository.rs` | Consultas parametrizadas, transacciones y transformación de filas a entidades. |
+| `schema.sql` | Creación de tablas e índices cuando no existen. |
+
+La dirección de llamadas es controlador → servicio → repositorio. El servicio no depende de extractores HTTP, y el repositorio no conoce rutas ni vistas. Ambos comparten el tipo de error de la API; es una separación pragmática para el proyecto educativo actual, no una arquitectura hexagonal estricta.
+
+## Añadir un ejemplo
+
+1. Crea un archivo en `src/web/modules/` si es una API pequeña, o una carpeta propia con `mod.rs`, controlador, servicio, modelos y repositorio si necesita persistencia.
+2. Decláralo en `src/web/modules/mod.rs`. Expón su función `router()` y combina el router desde `src/web/app.rs`.
+3. Si usa SQLite, añade el esquema al módulo, reutiliza `shared/database.rs` y registra la inicialización explícita en `src/web/mod.rs`. No borres tablas existentes para actualizar el esquema; cuando se necesiten cambios de columnas, añade migraciones versionadas.
+4. Si tiene HTML/CSS/JS, crea su propia carpeta en `web/`, inclúyelos desde el módulo y define rutas sin colisiones.
+5. Declara las operaciones con `#[utoipa::path(...)]` y los modelos con `ToSchema`. Genera un OpenApi del módulo y agrégalo en `src/web/docs.rs`.
+6. Añade un enlace desde `web/portal/index.html`.
+7. Escribe pruebas unitarias de lógica y, si usa persistencia, pruebas del repositorio. Actualiza la verificación HTTP de GitHub Actions.
+
+Para ejemplos de escritorio, organiza cada vista en `src/desktop/`. Si un motor se comparte con la web, mantenlo fuera de las capas de interfaz y decláralo en `src/lib.rs`.
+
+## Verificación
+
+```powershell
+cargo test --no-default-features
+cargo test
+cargo test --no-default-features --features web
+cargo run --no-default-features --features web --bin andercode_web
+```
+
+- El esquema original de Kanban permanece intacto. La inicialización es idempotente.
+- Las URL públicas y los dos binarios no cambian.
+- El servidor sigue escuchando en `127.0.0.1:3000` por defecto; el Kanban aún no tiene autenticación.
+- GitHub Actions prueba que el CRUD conserva sus datos después de reiniciar el servidor.

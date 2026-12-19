@@ -171,27 +171,64 @@ cargo test --no-default-features --features web
 
 ## Organización del proyecto
 
+El repositorio usa una arquitectura modular dentro de un único paquete Cargo. Cada ejemplo web tiene sus propias rutas y recursos; los ejemplos con persistencia separan además los controladores, casos de uso y consultas SQL.
+
 ```text
 hola_rust/
 ├── Cargo.toml
 ├── Cargo.lock
 ├── README.md
+├── docs/
+│   └── architecture.md         # Guía de organización y nuevos ejemplos
 ├── src/
-│   ├── main.rs                 # Ventana gráfica de escritorio
-│   ├── lib.rs                  # Biblioteca compartida
-│   ├── calculator.rs           # Estado, operaciones y pruebas unitarias
-│   ├── kanban.rs                # Persistencia SQLite y API Kanban
-│   └── bin/
-│       └── andercode_web.rs    # Servidor Axum, rutas y API
-└── web/
-    ├── index.html              # Presentación
-    ├── styles.css              # Diseño adaptable
-    ├── app.js                  # Eventos y peticiones HTTP
-    ├── kanban.html             # Tablero Kanban
-    ├── kanban.css              # Estilos del tablero
-    └── kanban.js               # CRUD y drag & drop
+│   ├── main.rs                 # Entrada del ejecutable de escritorio
+│   ├── lib.rs                  # Biblioteca y características Cargo
+│   ├── calculator.rs           # Motor de cálculo compartido
+│   ├── bin/
+│   │   └── andercode_web.rs    # Entrada del servidor web
+│   ├── desktop/
+│   │   ├── mod.rs
+│   │   └── calculator_view.rs  # Interfaz egui
+│   └── web/
+│       ├── mod.rs               # Arranque del servidor
+│       ├── config.rs            # Configuración y variables de entorno
+│       ├── app.rs               # Composición de rutas
+│       ├── docs.rs              # Agregación de Swagger / OpenAPI
+│       ├── shared/
+│       │   ├── mod.rs
+│       │   ├── database.rs      # Conexiones SQLite y E/S bloqueante
+│       │   └── error.rs         # Respuestas JSON de error
+│       └── modules/
+│           ├── mod.rs
+│           ├── portal.rs
+│           ├── calculator.rs    # API de la calculadora
+│           └── kanban/
+│               ├── mod.rs       # Registro y composición del módulo
+│               ├── controller.rs
+│               ├── service.rs
+│               ├── models.rs
+│               ├── repository.rs
+│               └── schema.sql
+├── web/
+│   ├── portal/                 # index.html, styles.css, app.js
+│   └── kanban/                 # index.html, styles.css, app.js
+└── data/                       # SQLite local (ignorado por Git)
 ```
 
-`eframe` abre y administra la ventana y `egui` dibuja sus componentes. La estructura `Calculator` centraliza el estado y la lógica para que el programa sea fácil de estudiar y ampliar.
+El flujo de una petición Kanban es: Router → Controller → Service → Repository → SQLite. Los resultados vuelven como JSON. La lógica matemática permanece en `src/calculator.rs`, compartida entre el escritorio y la web.
+
+La reorganización no cambia las URL, comandos de ejecución, ejecutables, variables de entorno ni el esquema de datos. No necesitas recrear `data/kanban.sqlite3`.
+
+Consulta [la guía de arquitectura](docs/architecture.md) antes de añadir un ejemplo nuevo.
+
+### Pruebas por característica
+
+```powershell
+cargo test --no-default-features
+cargo test
+cargo test --no-default-features --features web
+```
+
+La primera orden prueba el motor compartido sin dependencias gráficas o web. Las otras prueban la aplicación de escritorio y el servidor, respectivamente. GitHub Actions también compila ambos ejecutables y verifica las rutas HTTP, Swagger, las operaciones CRUD y la persistencia tras reiniciar el servidor.
 
 Proyecto educativo de **AnderCode**.

@@ -16,6 +16,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Preparar Rust estable
         run: rustup update stable
+      - name: Pruebas del motor sin dependencias opcionales
+        run: cargo +stable test --no-default-features
       - name: Pruebas unitarias
         run: cargo +stable test
       - name: Compilar ejecutable optimizado
@@ -49,6 +51,7 @@ jobs:
             if (-not $ready) { throw "El servidor no inició" }
             $page = Invoke-WebRequest "http://127.0.0.1:38080/"
             if ($page.StatusCode -ne 200 -or $page.Content -notmatch "Calculadora AnderCode") { throw "Landing incorrecta" }
+            if ($page.Content -notmatch 'href="/kanban"' -or $page.Content -notmatch 'href="/swagger-ui/"') { throw "Enlaces del portal incorrectos" }
             foreach ($asset in @("styles.css", "app.js")) {
               if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso no disponible" }
             }
