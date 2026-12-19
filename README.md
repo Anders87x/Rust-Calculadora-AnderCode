@@ -1,8 +1,8 @@
-# Calculadora AnderCode — Rust 🦀
+# AnderCode — Rust 🦀
 
-Calculadora de escritorio desarrollada sobre el proyecto original `hola_rust` con Rust, egui y eframe. La interfaz gráfica se crea directamente desde Rust, sin Electron, HTML, CSS ni JavaScript.
+Dos aplicaciones sobre el proyecto original `hola_rust`: una calculadora de escritorio con egui/eframe y una web de presentación de AnderCode con Axum/Tokio. Ambas reutilizan el motor de cálculo en Rust. La aplicación de escritorio no requiere tecnologías web.
 
-## Funcionalidades
+## Aplicación de escritorio
 
 - Suma, resta, multiplicación y división.
 - Números decimales, cambio de signo y porcentaje simple (x / 100).
@@ -59,6 +59,53 @@ cargo test
 | Escape o Delete | Limpiar |
 | Backspace | Borrar |
 
+## Aplicación web de AnderCode
+
+La web presenta la marca, este proyecto y las tecnologías utilizadas. Incluye una demo interactiva de la calculadora: el navegador envía las teclas en JSON a una API y Rust ejecuta las operaciones usando `calculator.rs`.
+
+### Iniciar la web
+
+```powershell
+cargo run --no-default-features --features web --bin andercode_web
+```
+
+Abre [http://127.0.0.1:3000](http://127.0.0.1:3000) en el navegador. Para detener el servidor, pulsa Ctrl+C.
+
+El servidor enlaza por defecto solo a la interfaz local. Si el puerto 3000 está ocupado, puedes cambiarlo sin modificar el código:
+
+```powershell
+$env:ANDERCODE_WEB_ADDR = "127.0.0.1:8080"
+cargo run --no-default-features --features web --bin andercode_web
+```
+
+### Rutas
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | / | Landing de AnderCode |
+| GET | /styles.css | Estilos de la web |
+| GET | /app.js | Eventos de la demo |
+| GET | /api/proyecto | Información de la aplicación |
+| POST | /api/calcular | Ejecutar una secuencia de teclas en Rust |
+
+Ejemplo desde PowerShell:
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:3000/api/calcular" -Method Post -ContentType "application/json" -Body '{"keys":["1","2","×","7","="]}'
+```
+
+Resultado esperado: `84`. Cada solicitud usa una calculadora independiente; no se guardan operaciones en el servidor. La demo limita la cantidad de teclas a 256, y C reinicia la secuencia.
+
+### Compilar y probar la web
+
+```powershell
+cargo test --no-default-features --features web
+cargo build --release --no-default-features --features web --bin andercode_web
+.\target\release\andercode_web.exe
+```
+
+Los recursos HTML, CSS y JavaScript se incluyen en el ejecutable al compilar. Las características opcionales de Cargo permiten compilar el servidor sin eframe. `cargo run` continúa iniciando la aplicación de escritorio.
+
 ## Organización del proyecto
 
 ```text
@@ -66,9 +113,16 @@ hola_rust/
 ├── Cargo.toml
 ├── Cargo.lock
 ├── README.md
-└── src/
-    ├── main.rs        # Ventana, estilos, botones, historial y eventos
-    └── calculator.rs  # Estado, operaciones y pruebas unitarias
+├── src/
+│   ├── main.rs                 # Ventana gráfica de escritorio
+│   ├── lib.rs                  # Biblioteca compartida
+│   ├── calculator.rs           # Estado, operaciones y pruebas unitarias
+│   └── bin/
+│       └── andercode_web.rs    # Servidor Axum, rutas y API
+└── web/
+    ├── index.html              # Presentación
+    ├── styles.css              # Diseño adaptable
+    └── app.js                  # Eventos y peticiones HTTP
 ```
 
 `eframe` abre y administra la ventana y `egui` dibuja sus componentes. La estructura `Calculator` centraliza el estado y la lógica para que el programa sea fácil de estudiar y ampliar.

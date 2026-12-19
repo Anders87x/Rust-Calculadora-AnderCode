@@ -1,8 +1,6 @@
 #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 
-mod calculator;
-
-use calculator::Calculator;
+use hola_rust::calculator::Calculator;
 use eframe::egui::{self, Align, Color32, Layout, RichText, Stroke};
 
 const BG: Color32 = Color32::from_rgb(16, 23, 32);

@@ -28,3 +28,40 @@ jobs:
             target/release/hola_rust.exe
             Cargo.lock
           if-no-files-found: error
+      - name: Pruebas unitarias de la web
+        run: cargo +stable test --no-default-features --features web
+      - name: Compilar servidor web
+        run: cargo +stable build --release --no-default-features --features web --bin andercode_web
+      - name: Verificar rutas y API HTTP
+        shell: pwsh
+        run: |
+          $env:ANDERCODE_WEB_ADDR = "127.0.0.1:38080"
+          $process = Start-Process -FilePath ".\target\release\andercode_web.exe" -PassThru
+          try {
+            $ready = $false
+            for ($attempt = 0; $attempt -lt 30; $attempt++) {
+              try {
+                $info = Invoke-RestMethod "http://127.0.0.1:38080/api/proyecto" -TimeoutSec 2
+                if ($info.status -eq "online") { $ready = $true; break }
+              } catch { Start-Sleep -Seconds 1 }
+            }
+            if (-not $ready) { throw "El servidor no inició" }
+            $page = Invoke-WebRequest "http://127.0.0.1:38080/"
+            if ($page.StatusCode -ne 200 -or $page.Content -notmatch "Calculadora AnderCode") { throw "Landing incorrecta" }
+            foreach ($asset in @("styles.css", "app.js")) {
+              if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso no disponible" }
+            }
+            $body = @{ keys = @("1", "2", "*", "7", "=") } | ConvertTo-Json
+            $result = Invoke-RestMethod "http://127.0.0.1:38080/api/calcular" -Method Post -ContentType "application/json" -Body $body
+            if ($result.display -ne "84") { throw "Resultado incorrecto" }
+          } finally {
+            if (-not $process.HasExited) { Stop-Process -Id $process.Id }
+          }
+      - name: Guardar ejecutable web
+        uses: actions/upload-artifact@v4
+        with:
+          name: andercode-web-windows
+          path: |
+            target/release/andercode_web.exe
+            Cargo.lock
+          if-no-files-found: error
