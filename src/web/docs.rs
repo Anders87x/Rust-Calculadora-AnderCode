@@ -4,13 +4,13 @@ use axum::{Router, response::Redirect, routing::get};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::{Config, SwaggerUi};
 
-use super::modules::{calculator::CalculatorApi, kanban::KanbanApi, portal::PortalApi};
+use super::modules::{calculator::CalculatorApi, kanban::KanbanApi, pokemon::PokemonApi, portal::PortalApi};
 
 #[derive(OpenApi)]
 #[openapi(
     info(
         title = "AnderCode API REST",
-        description = "Documentación interactiva del proyecto Rust.\n\n**Kanban:** las operaciones POST, PUT, PATCH y DELETE modifican las tareas reales de SQLite. Usa datos de prueba. El tablero actual es local y no incorpora autenticación.\n\n[Volver al portal AnderCode](/) · [Abrir Kanban](/kanban)"
+        description = "Documentación interactiva del proyecto Rust.\n\n**Kanban:** las operaciones POST, PUT, PATCH y DELETE modifican las tareas reales de SQLite. Usa datos de prueba. El tablero actual es local y no incorpora autenticación.\n\n[Volver al portal AnderCode](/) · [Abrir Kanban](/kanban) · [Abrir Pokédex](/pokemon)"
     ),
     servers((url = "/", description = "Servidor actual")),
     tags(
@@ -25,6 +25,7 @@ fn api_doc() -> utoipa::openapi::OpenApi {
     documentation.merge(PortalApi::openapi());
     documentation.merge(CalculatorApi::openapi());
     documentation.merge(KanbanApi::openapi());
+    documentation.merge(PokemonApi::openapi());
     documentation
 }
 
@@ -62,13 +63,15 @@ mod tests {
             ("/api/kanban/tareas/{id}", "put", "200"),
             ("/api/kanban/tareas/{id}", "delete", "204"),
             ("/api/kanban/tareas/{id}/estado", "patch", "200"),
+            ("/api/pokemon", "get", "200"),
+            ("/api/pokemon/{id}", "get", "200"),
         ] {
             let operation = &doc["paths"][path][method];
             assert!(operation.is_object(), "Falta {method} {path}");
             assert!(operation["responses"][success].is_object());
         }
 
-        for name in ["Task", "TaskInput", "StatusInput", "ErrorBody", "CalculateRequest"] {
+        for name in ["Task", "TaskInput", "StatusInput", "ErrorBody", "CalculateRequest", "PokemonSummary", "PokemonDetail"] {
             assert!(doc["components"]["schemas"][name].is_object(), "Falta esquema {name}");
         }
         assert!(doc["paths"]["/api/kanban/tareas"]["post"]["requestBody"]["content"]["application/json"].is_object());

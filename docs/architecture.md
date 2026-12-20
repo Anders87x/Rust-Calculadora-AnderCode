@@ -22,6 +22,9 @@ flowchart TD
     Controller --> Service[Kanban: service]
     Service --> Repo[Kanban: repository]
     Repo --> DB[(SQLite)]
+    App --> Pokemon[Pokédex: controller]
+    Pokemon --> PokeService[Servicio y caché]
+    PokeService --> External[PokéAPI vía reqwest]
     App --> Docs[Swagger UI / OpenAPI]
     Desktop[Aplicación de escritorio] --> CalcCore
 ```
@@ -46,6 +49,10 @@ flowchart TD
 | `schema.sql` | Creación de tablas e índices cuando no existen. |
 
 La dirección de llamadas es controlador → servicio → repositorio. El servicio no depende de extractores HTTP, y el repositorio no conoce rutas ni vistas. Ambos comparten el tipo de error de la API; es una separación pragmática para el proyecto educativo actual, no una arquitectura hexagonal estricta.
+
+## Ejemplo con API externa: Pokédex
+
+`src/web/modules/pokemon/` usa controlador, modelos y servicio. No necesita repositorio SQL: el servicio utiliza un cliente HTTP asíncrono reutilizable y una caché por recurso en memoria. El listado limita los identificadores a 1–150, y los tipos se consultan bajo demanda sin realizar 150 llamadas de detalle. Los endpoints y recursos estáticos se registran en el router del módulo y la documentación OpenAPI se agrega al servidor. Las pruebas levantan una API HTTP simulada con Axum.
 
 ## Añadir un ejemplo
 

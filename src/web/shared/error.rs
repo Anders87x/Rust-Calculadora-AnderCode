@@ -1,4 +1,4 @@
-//! Formato JSON y conversión de errores HTTP para módulos que usan SQLite.
+//! Formato JSON y conversión de errores HTTP para los módulos web.
 
 use axum::{Json, http::StatusCode, response::{IntoResponse, Response}};
 use serde::Serialize;
@@ -10,7 +10,7 @@ pub(crate) struct ApiError {
     message: &'static str,
 }
 
-/// Error de validación, búsqueda o acceso a SQLite.
+/// Error de validación, búsqueda o acceso a servicios y datos.
 #[derive(Serialize, ToSchema)]
 pub(crate) struct ErrorBody {
     #[schema(example = "La tarea ya no existe.")]
@@ -24,6 +24,10 @@ impl ApiError {
 
     pub(crate) fn not_found(message: &'static str) -> Self {
         Self { status: StatusCode::NOT_FOUND, message }
+    }
+
+    pub(crate) fn bad_gateway(message: &'static str) -> Self {
+        Self { status: StatusCode::BAD_GATEWAY, message }
     }
 
     pub(crate) fn internal() -> Self {

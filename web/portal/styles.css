@@ -121,3 +121,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:26px 19px 20px;
 
 /* La navegación admite nuevas secciones sin desbordarse en móvil. */
 @media(max-width:760px){.nav nav{flex-wrap:wrap;gap:8px 20px}.nav nav a{white-space:nowrap}}
+
+/* Nuevos módulos: permitir encajar los enlaces también en pantallas intermedias. */
+.nav nav{flex-wrap:wrap;gap:12px 21px}.nav nav a{white-space:nowrap}

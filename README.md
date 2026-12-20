@@ -151,6 +151,30 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3000/api/kanban/tareas" -Method Post -C
 
 El tablero está pensado para uso local y no incorpora autenticación ni usuarios separados. El servidor sigue escuchando en `127.0.0.1` de forma predeterminada; no lo expongas públicamente sin añadir acceso autenticado y controles de seguridad.
 
+## Pokédex: consumo de una API externa
+
+Abre [http://127.0.0.1:3000/pokemon](http://127.0.0.1:3000/pokemon) desde el enlace **Pokédex** del portal.
+
+- Catálogo del #001 al #150, imágenes, paginación y ordenamiento por nombre o número.
+- Búsqueda por nombre parcial o número exacto (incluidos ceros iniciales) y filtro por tipo.
+- Ficha con tipos, altura, peso, experiencia, habilidades y estadísticas base.
+- Rust consulta [PokéAPI](https://pokeapi.co/) con `reqwest` y TLS; el navegador consulta únicamente la API local para los datos. Las imágenes se cargan desde el repositorio público de sprites de PokéAPI.
+- Caché en memoria de lista, tipos y detalles por recurso; las fichas se cargan solo al abrirlas. Se reinicia al cerrar el servidor. Se requiere Internet para las primeras consultas y para las imágenes. No se necesita clave de API ni cambios en SQLite.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | /pokemon | Catálogo web |
+| GET | /api/pokemon | Lista de 150 Pokémon |
+| GET | /api/pokemon?q=pikachu&tipo=electric | Búsqueda y filtro por tipo combinables; tipo en inglés |
+| GET | /api/pokemon/25 | Ficha de Pikachu |
+
+```powershell
+Invoke-RestMethod "http://localhost:3000/api/pokemon?tipo=electric"
+Invoke-RestMethod "http://localhost:3000/api/pokemon/25"
+```
+
+En caso de fallo de PokéAPI, el servidor devuelve HTTP 502 y la interfaz permite reintentar. El módulo tiene pruebas con un servidor HTTP simulado, sin depender de la red pública.
+
 ## Documentación OpenAPI + Swagger UI
 
 La documentación se genera en Rust mediante `utoipa` y se visualiza con Swagger UI. Desde el portal principal y el tablero Kanban encontrarás el enlace **Swagger API**.
@@ -159,7 +183,7 @@ La documentación se genera en Rust mediante `utoipa` y se visualiza con Swagger
 - Acceso corto: [http://127.0.0.1:3000/swagger](http://127.0.0.1:3000/swagger)
 - Especificación OpenAPI JSON: [http://127.0.0.1:3000/api-docs/openapi.json](http://127.0.0.1:3000/api-docs/openapi.json)
 
-Incluye las cinco operaciones de Kanban, la API de la calculadora y la información del proyecto. Selecciona un método, pulsa **Try it out**, introduce los parámetros o el JSON y pulsa **Execute**. Las operaciones de escritura de Kanban modifican la base de datos real, así que utiliza tareas de prueba.
+Incluye las operaciones de Kanban, calculadora, Pokédex e información del proyecto. Selecciona un método, pulsa **Try it out**, introduce los parámetros o el JSON y pulsa **Execute**. Las operaciones de escritura de Kanban modifican la base de datos real, así que utiliza tareas de prueba.
 
 La documentación se declara junto a cada handler mediante `#[utoipa::path(...)]` y los modelos mediante `#[derive(ToSchema)]`. Al añadir o modificar un endpoint, actualiza sus atributos y recompila el servidor. Swagger UI se incluye mediante la característica `vendored` de `utoipa-swagger-ui`, evitando la descarga de sus recursos desde una CDN durante la ejecución.
 
@@ -202,6 +226,11 @@ hola_rust/
 │           ├── mod.rs
 │           ├── portal.rs
 │           ├── calculator.rs    # API de la calculadora
+│           ├── pokemon/       # Consumo de API externa y caché
+│           │   ├── mod.rs
+│           │   ├── controller.rs
+│           │   ├── models.rs
+│           │   └── service.rs
 │           └── kanban/
 │               ├── mod.rs       # Registro y composición del módulo
 │               ├── controller.rs
@@ -211,13 +240,14 @@ hola_rust/
 │               └── schema.sql
 ├── web/
 │   ├── portal/                 # index.html, styles.css, app.js
-│   └── kanban/                 # index.html, styles.css, app.js
+│   ├── kanban/                 # index.html, styles.css, app.js
+│   └── pokemon/                # index.html, styles.css, app.js
 └── data/                       # SQLite local (ignorado por Git)
 ```
 
 El flujo de una petición Kanban es: Router → Controller → Service → Repository → SQLite. Los resultados vuelven como JSON. La lógica matemática permanece en `src/calculator.rs`, compartida entre el escritorio y la web.
 
-La reorganización no cambia las URL, comandos de ejecución, ejecutables, variables de entorno ni el esquema de datos. No necesitas recrear `data/kanban.sqlite3`.
+Los módulos conservan las URL existentes, comandos de ejecución, ejecutables, variables de entorno y el esquema de datos. No necesitas recrear `data/kanban.sqlite3`.
 
 Consulta [la guía de arquitectura](docs/architecture.md) antes de añadir un ejemplo nuevo.
 

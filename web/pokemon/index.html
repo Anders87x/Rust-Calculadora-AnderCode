@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151d">
+  <meta name="description" content="Catálogo educativo de los primeros 150 Pokémon con Rust, Axum y PokéAPI.">
+  <title>Pokédex · AnderCode</title>
+  <link rel="stylesheet" href="/pokemon.css">
+  <script src="/pokemon.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell navigation">
+      <a class="brand" href="/" aria-label="AnderCode, inicio"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>Ander<span>Code</span></a>
+      <nav aria-label="Navegación principal">
+        <a href="/">Portal</a>
+        <a href="/kanban">Kanban</a>
+        <a class="active" href="/pokemon" aria-current="page">Pokédex</a>
+        <a href="/swagger-ui/">Swagger API</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <a href="/" class="back">← Volver al portal</a>
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-copy">
+        <p class="eyebrow"><span></span> Rust + PokéAPI</p>
+        <h1 id="title">Explora tu <span>Pokédex.</span></h1>
+        <p>Descubre los primeros 150 Pokémon. Busca por nombre o número, explora sus tipos y abre cada ficha para conocer sus características.</p>
+        <a class="source-link" href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">Datos de PokéAPI ↗</a>
+      </div>
+      <div class="intro-number" aria-hidden="true">
+        <span>150</span>
+        <p>#001 — #150</p>
+        <div class="orb orb-one"></div><div class="orb orb-two"></div>
+      </div>
+    </section>
+
+    <section class="catalog" aria-labelledby="catalog-title">
+      <div class="section-head">
+        <div><h2 id="catalog-title">Catálogo de Pokémon</h2><p id="result-count" aria-live="polite">Cargando catálogo…</p></div>
+        <a class="api-link" href="/swagger-ui/">Consultar API ↗</a>
+      </div>
+      <form class="filters" id="filters">
+        <div class="field search">
+          <label for="search">Nombre o número</label>
+          <div class="input-wrap"><span aria-hidden="true">⌕</span><input type="search" id="search" name="q" maxlength="80" placeholder="Ej. Pikachu o 025" autocomplete="off"></div>
+        </div>
+        <div class="field">
+          <label for="type">Tipo</label>
+          <select id="type" name="tipo">
+            <option value="">Todos los tipos</option>
+            <option value="normal">Normal</option><option value="fire">Fuego</option><option value="water">Agua</option>
+            <option value="electric">Eléctrico</option><option value="grass">Planta</option><option value="ice">Hielo</option>
+            <option value="fighting">Lucha</option><option value="poison">Veneno</option><option value="ground">Tierra</option>
+            <option value="flying">Volador</option><option value="psychic">Psíquico</option><option value="bug">Bicho</option>
+            <option value="rock">Roca</option><option value="ghost">Fantasma</option><option value="dragon">Dragón</option>
+            <option value="dark">Siniestro</option><option value="steel">Acero</option><option value="fairy">Hada</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="order">Ordenar por</label>
+          <select id="order">
+            <option value="number">Número ↑</option><option value="number-desc">Número ↓</option>
+            <option value="name">Nombre A–Z</option><option value="name-desc">Nombre Z–A</option>
+          </select>
+        </div>
+        <button class="button secondary reset" id="clear" type="button">Limpiar filtros</button>
+      </form>
+      <div id="feedback" class="feedback" role="status" aria-live="polite" hidden>
+        <p id="feedback-text"></p>
+        <button type="button" class="button primary" id="retry" hidden>Reintentar</button>
+      </div>
+      <div class="pokemon-grid" id="pokemon-grid" aria-busy="true"></div>
+      <nav class="pagination" id="pagination" aria-label="Páginas de Pokémon" hidden>
+        <button class="button secondary" type="button" id="prev">← Anterior</button>
+        <span id="page-label" aria-live="polite"></span>
+        <button class="button secondary" type="button" id="next">Siguiente →</button>
+      </nav>
+      <noscript><p class="feedback">Activa JavaScript para explorar el catálogo.</p></noscript>
+    </section>
+  </main>
+
+  <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-inner">
+      <header class="dialog-top"><div><p class="eyebrow"><span></span> Ficha Pokémon</p><h2 id="detail-title">Detalle</h2></div><button type="button" class="close" id="close-dialog" aria-label="Cerrar ficha">×</button></header>
+      <div id="detail-content" aria-live="polite"></div>
+      <footer class="dialog-footer"><a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">Fuente de datos: PokéAPI ↗</a></footer>
+    </div>
+  </dialog>
+  <footer class="site-footer"><div class="shell footer-content"><a class="brand" href="/">Ander<span>Code</span></a><p>Proyecto educativo no oficial · Pokémon e imágenes pertenecen a sus respectivos titulares.</p><a href="/swagger-ui/">API REST ↗</a></div></footer>
+</body>
+</html>
