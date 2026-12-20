@@ -21,10 +21,10 @@ El cálculo utiliza `f64` con redondeo de presentación. No es una calculadora f
 ### Pokédex de escritorio
 
 - Catálogo de los primeros 150 Pokémon, miniaturas de sprites y ficha con ilustración, tipos, medidas, habilidades y estadísticas.
-- Búsqueda por nombre o número, filtro por tipo, ordenamiento y 12 Pokémon por página.
+- Búsqueda por nombre o número, filtro por tipo, ordenamiento y hasta 12 Pokémon por página; las filas y columnas se adaptan al tamaño de la ventana y el contenido tiene desplazamiento vertical.
 - Consultas HTTPS directas a PokéAPI desde Rust, sin iniciar `andercode_web` ni instalar un navegador.
 - Las consultas se ejecutan en un runtime Tokio de dos hilos, iniciado al entrar por primera vez a Pokédex. La ventana permanece interactiva al esperar respuestas; hay estados de carga, error y reintento.
-- Las imágenes se cargan de forma asíncrona con egui_extras. Las miniaturas y fichas se cachean durante la sesión. Se necesita Internet para los datos e imágenes que todavía no se hayan consultado. La calculadora sigue funcionando sin conexión.
+- Las imágenes se cargan de forma asíncrona con egui_extras. Las miniaturas y fichas se cachean durante la sesión. Las imágenes muestran su estado de carga, y si fallan o superan 20 segundos de espera se muestra «Sin imagen». Usa Recargar en el catálogo o Recargar imagen en la ficha para reintentarlas. Se necesita Internet para los datos e imágenes que todavía no se hayan consultado. La calculadora sigue funcionando sin conexión.
 
 ## Requisitos en Windows
 
@@ -52,6 +52,34 @@ cargo build --release
 ```
 
 El ejecutable estará en `target/release/hola_rust.exe`. En Windows, la versión release se abre sin mostrar la consola. El sistema destino necesita una arquitectura y dependencias de ejecución compatibles.
+
+## Logs y depuración (Windows)
+
+Al ejecutar `cargo run`, la terminal de VS Code muestra mensajes con fecha, nivel y módulo. Se usa `log` y `env_logger`, y el nivel predeterminado es `info` para nuestro proyecto y `warn` para las dependencias.
+
+```powershell
+# Información de inicio, navegación y consultas; advertencias y errores:
+cargo run
+
+# Más detalle: caché, paginación, imágenes y peticiones.
+$env:RUST_LOG = "warn,hola_rust=debug"
+cargo run
+
+# Solo advertencias y errores:
+$env:RUST_LOG = "warn"
+cargo run
+
+# Restaurar la configuración predeterminada:
+Remove-Item Env:RUST_LOG -ErrorAction SilentlyContinue
+```
+
+Para ver los logs también en la versión optimizada de escritorio:
+
+```powershell
+cargo run --release --features console
+```
+
+La versión normal `cargo build --release` sigue ocultando la consola en Windows. Estos logs se escriben en la salida de error estándar de la terminal, no en un archivo. El servidor web también inicializa el mismo sistema de logging para las consultas compartidas de PokéAPI.
 
 ## Pruebas de la lógica
 
@@ -220,6 +248,7 @@ hola_rust/
 │   ├── main.rs                 # Entrada del ejecutable de escritorio
 │   ├── lib.rs                  # Biblioteca y características Cargo
 │   ├── calculator.rs           # Motor de cálculo compartido
+│   ├── logging.rs              # Configuración compartida de logs
 │   ├── bin/
 │   │   └── andercode_web.rs    # Entrada del servidor web
 │   ├── desktop/
@@ -227,6 +256,7 @@ hola_rust/
 │   │   ├── app.rs              # Ventana principal y navegación
 │   │   ├── calculator_view.rs  # Calculadora egui
 │   │   ├── pokemon_view.rs     # Catálogo y ficha egui
+│   │   ├── pokemon_images.rs   # Estado y reintentos de imágenes
 │   │   ├── pokemon_worker.rs   # Consultas fuera del hilo gráfico
 │   │   └── theme.rs            # Paleta común
 │   ├── pokemon/                # Cliente PokéAPI compartido

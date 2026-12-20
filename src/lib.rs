@@ -2,6 +2,9 @@
 
 pub mod calculator;
 
+#[cfg(feature = "logging")]
+pub mod logging;
+
 #[cfg(feature = "pokeapi")]
 mod pokemon;
 

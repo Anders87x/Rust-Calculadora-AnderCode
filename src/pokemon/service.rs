@@ -4,7 +4,7 @@ use std::{
     collections::{HashMap, HashSet},
     hash::Hash,
     sync::Arc,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use serde::de::DeserializeOwned;
@@ -69,12 +69,17 @@ impl PokemonService {
     }
 
     async fn fetch<T: DeserializeOwned>(&self, path: &str) -> Result<T, PokemonError> {
+        let started = Instant::now();
+        log::info!("PokéAPI GET /{path}");
         let result = async {
-            self.0.client.get(format!("{}/{}", self.0.base_url, path))
-                .send().await?.error_for_status()?.json::<T>().await
+            let response = self.0.client.get(format!("{}/{}", self.0.base_url, path)).send().await?;
+            let status = response.status();
+            let data = response.error_for_status()?.json::<T>().await?;
+            log::info!("PokéAPI /{path}: HTTP {status} ({} ms)", started.elapsed().as_millis());
+            Ok::<T, reqwest::Error>(data)
         }.await;
         result.map_err(|error| {
-            eprintln!("Error al consultar PokéAPI: {error}");
+            log::error!("PokéAPI /{path}: {error} ({} ms)", started.elapsed().as_millis());
             unavailable()
         })
     }
@@ -88,6 +93,7 @@ impl PokemonService {
             return Err(PokemonError::Invalid("La búsqueda admite hasta 80 caracteres."));
         }
 
+        if self.0.list.get().is_some() { log::debug!("Catálogo servido desde caché"); }
         let all = self.0.list.get_or_try_init(|| async {
             let data: PokemonList = self.fetch("pokemon/?limit=150&offset=0").await?;
             let mut entries: Vec<_> = data.results.into_iter().filter_map(|item| {
@@ -100,6 +106,7 @@ impl PokemonService {
             if entries.len() != usize::from(LIMIT)
                 || !entries.iter().map(|pokemon| pokemon.id).eq(1..=LIMIT)
             {
+                log::warn!("PokéAPI devolvió un catálogo incompleto: {} entradas", entries.len());
                 return Err(unavailable());
             }
             Ok(entries)
@@ -109,6 +116,7 @@ impl PokemonService {
             None
         } else {
             let cell = self.0.types.entry(kind.clone()).await;
+            if cell.get().is_some() { log::debug!("Tipo {kind} servido desde caché"); }
             Some(cell.get_or_try_init(|| async {
                 let data: PokemonType = self.fetch(&format!("type/{kind}/")).await?;
                 Ok::<_, PokemonError>(data.pokemon.into_iter()
@@ -129,6 +137,7 @@ impl PokemonService {
         }
 
         let cell = self.0.details.entry(id).await;
+        if cell.get().is_some() { log::debug!("Ficha #{id} servida desde caché"); }
         cell.get_or_try_init(|| async {
             let remote: RemotePokemon = self.fetch(&format!("pokemon/{id}/")).await?;
             if remote.id != id {

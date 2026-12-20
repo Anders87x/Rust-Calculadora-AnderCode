@@ -8,10 +8,14 @@ default-run = "hola_rust"
 [features]
 default = ["desktop"]
 desktop = ["dep:eframe", "dep:egui_extras", "dep:image", "pokeapi"]
-pokeapi = ["dep:tokio", "dep:serde", "dep:reqwest"]
+pokeapi = ["dep:tokio", "dep:serde", "dep:reqwest", "logging"]
+logging = ["dep:log", "dep:env_logger"]
+console = [] # Consola visible también en compilaciones release de Windows
 web = ["dep:axum", "dep:rusqlite", "dep:utoipa", "dep:utoipa-swagger-ui", "dep:serde_json", "pokeapi"]
 
 [dependencies]
+log = { version = "0.4", optional = true }
+env_logger = { version = "0.11", optional = true }
 eframe = { version = "=0.33.3", default-features = false, features = ["default_fonts", "glow", "x11"], optional = true }
 egui_extras = { version = "=0.33.3", default-features = false, features = ["http", "image"], optional = true }
 image = { version = "0.25", default-features = false, features = ["png"], optional = true }

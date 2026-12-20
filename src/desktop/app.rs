@@ -40,6 +40,13 @@ pub fn run() -> eframe::Result {
 }
 
 impl DesktopApp {
+    fn navigate(&mut self, screen: Screen) {
+        if self.screen != screen {
+            log::info!("Navegación: {:?} -> {:?}", self.screen, screen);
+            self.screen = screen;
+        }
+    }
+
     fn render(&mut self, ctx: &egui::Context) {
         egui::TopBottomPanel::top("desktop_navigation")
             .frame(egui::Frame::new().fill(PANEL).inner_margin(10i8))
@@ -58,7 +65,7 @@ impl DesktopApp {
                         let button = egui::Button::new(RichText::new(name).size(13.5).strong().color(color))
                             .fill(fill).corner_radius(7u8).stroke(Stroke::new(1.0_f32, BORDER));
                         if ui.add_sized([108.0, 35.0], button).clicked() {
-                            self.screen = screen;
+                            self.navigate(screen);
                         }
                     }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -90,14 +97,14 @@ impl DesktopApp {
                             "Realiza operaciones, usa el teclado y consulta el historial de la sesión.",
                             "Abrir calculadora", false,
                         ) {
-                            self.screen = Screen::Calculator;
+                            self.navigate(Screen::Calculator);
                         }
                         if module_card(
                             &mut columns[1], "Pokédex", "150 Pokémon",
                             "Explora el catálogo, filtra por tipo y consulta estadísticas y habilidades desde PokéAPI.",
                             "Abrir Pokédex", true,
                         ) {
-                            self.screen = Screen::Pokemon;
+                            self.navigate(Screen::Pokemon);
                         }
                     });
                     ui.add_space(22.0);

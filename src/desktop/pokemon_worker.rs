@@ -16,19 +16,32 @@ impl PokemonClient {
         let runtime = Builder::new_multi_thread().worker_threads(2).enable_all().build()
             .map_err(|error| format!("No se pudo iniciar Tokio: {error}"))?;
         let service = PokemonService::new().map_err(|error| format!("No se pudo iniciar el cliente HTTP: {error}"))?;
+        log::debug!("Runtime Tokio iniciado con dos hilos");
         Ok(Self { runtime, service })
     }
 
     pub(super) fn list(&self, ctx: &egui::Context, kind: String) -> Request<Vec<PokemonSummary>> {
         let service = self.service.clone();
         self.spawn(ctx, async move {
-            service.list(ListQuery { q: String::new(), tipo: kind }).await
+            let result = service.list(ListQuery { q: String::new(), tipo: kind.clone() }).await;
+            match &result {
+                Ok(items) => log::info!("Catálogo recibido: {} Pokémon, tipo={}", items.len(), if kind.is_empty() { "todos" } else { &kind }),
+                Err(error) => log::error!("Error al cargar catálogo: {error}"),
+            }
+            result
         })
     }
 
     pub(super) fn detail(&self, ctx: &egui::Context, id: u16) -> Request<PokemonDetail> {
         let service = self.service.clone();
-        self.spawn(ctx, async move { service.detail(id).await })
+        self.spawn(ctx, async move {
+            let result = service.detail(id).await;
+            match &result {
+                Ok(item) => log::info!("Ficha recibida: #{} {}", item.id, item.name),
+                Err(error) => log::error!("Error al cargar ficha #{id}: {error}"),
+            }
+            result
+        })
     }
 
     fn spawn<T: Send + 'static>(
@@ -83,6 +96,7 @@ impl<T> Request<T> {
             Ok(Err(error)) => *self = Self::Failed(error),
             Err(TryRecvError::Empty) => {}
             Err(TryRecvError::Disconnected) => {
+                log::warn!("El canal de resultados se desconectó");
                 *self = Self::Failed("La consulta se interrumpió. Inténtalo de nuevo.".to_owned());
             }
         }
