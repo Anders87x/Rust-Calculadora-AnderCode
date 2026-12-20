@@ -3,49 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explora el desarrollo de aplicaciones de escritorio y web con Rust y AnderCode. Prueba una calculadora con su lógica ejecutada en Rust.">
+  <meta name="description" content="Aprende Rust con proyectos de AnderCode: calculadora, Kanban, Pokédex, Chispa, aplicaciones nativas y APIs REST.">
   <meta name="theme-color" content="#10151e">
-  <title>AnderCode · Desarrollo con Rust</title>
+  <title>AnderCode · Laboratorio Rust</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#proyecto">Ir a proyectos</a>
   <header class="site-header">
     <div class="shell nav">
       <a class="brand" href="#inicio" aria-label="AnderCode, inicio"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Ander<span>Code</span></span></a>
       <nav aria-label="Navegación principal">
-        <a href="#proyecto">Proyecto</a>
-        <a href="/kanban">Kanban</a>
-        <a href="/pokemon">Pokédex</a>
-        <a href="/juego">Juego</a>
-        <a href="/swagger-ui/">Swagger API</a>
-        <a href="#tecnologias">Tecnologías</a>
-        <a href="#andercode">AnderCode</a>
+        <a href="#proyecto">Proyectos</a><a href="#calculadora">Calculadora</a>
+        <a href="/kanban">Kanban</a><a href="/pokemon">Pokédex</a>
+        <a href="/juego">Chispa</a><a href="#escritorio">Escritorio</a><a href="/swagger-ui/">Swagger API</a>
       </nav>
-      <a class="btn btn-small btn-outline" href="https://github.com/Anders87x/Rust-Calculadora-AnderCode/tree/feature/calculadora-desktop">Ver código <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-small btn-outline code-link" href="https://github.com/Anders87x/Rust-Calculadora-AnderCode/tree/feature/calculadora-desktop">Ver código <span aria-hidden="true">↗</span></a>
     </div>
   </header>
 
   <main id="inicio">
-    <section class="shell hero" aria-labelledby="hero-title">
-      <div class="hero-content">
-        <p class="eyebrow"><span class="eyebrow-line"></span> Aprende Rust con AnderCode</p>
-        <h1 id="hero-title">De la consola<br>al <span>mundo real.</span></h1>
-        <p class="hero-description">Construimos software de escritorio y aplicaciones web con Rust. Un proyecto educativo que conecta la lógica de una calculadora con dos maneras diferentes de crear interfaces.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#demo">Probar calculadora <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline" href="#proyecto">Conocer el proyecto</a>
-          <a class="btn btn-outline" href="/kanban">Abrir Kanban <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline" href="/pokemon">Explorar Pokédex <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline" href="/juego">Jugar a Chispa <span aria-hidden="true">→</span></a>
+    <section class="hero-wrap" aria-labelledby="hero-title">
+      <div class="shell hero">
+        <div class="hero-content">
+          <p class="eyebrow"><span class="eyebrow-line"></span> Laboratorio de desarrollo con Rust</p>
+          <h1 id="hero-title">Aprende Rust.<br> <span>Crea proyectos reales.</span></h1>
+          <p class="hero-description">De una calculadora nativa a aplicaciones web, APIs REST, bases de datos y videojuegos. Aprende programando con AnderCode y prueba cada proyecto.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#proyecto">Explorar proyectos <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-outline" href="https://github.com/Anders87x/Rust-Calculadora-AnderCode/tree/feature/calculadora-desktop">Ver repositorio <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-meta"><span>Backend</span><span>Escritorio</span><span>Web</span><span>Videojuegos</span></div>
         </div>
-        <div class="hero-meta">
-          <span><span class="dot"></span> Rust &amp; Axum</span>
-          <span>Aplicaciones de escritorio + web</span>
+        <div class="hero-art">
+          <div class="logo-stage">
+            <div class="orbit orbit-outer" aria-hidden="true"></div><div class="orbit orbit-inner" aria-hidden="true"></div>
+            <span class="orbit-node node-one" aria-hidden="true"></span><span class="orbit-node node-two" aria-hidden="true"></span>
+            <img class="hero-logo" src="/portal/rust-logo.svg" alt="Logotipo oficial del lenguaje Rust" width="240" height="240">
+          </div>
+          <div class="hero-terminal" aria-label="Ejemplo de código Rust">
+            <div class="terminal-top"><span></span><span></span><span></span><span class="terminal-title">main.rs</span></div>
+            <pre><code><span class="code-purple">fn</span> <span class="code-blue">main</span>() {
+    <span class="code-orange">println!</span>(<span class="code-green">"Hola, AnderCode!"</span>);
+}</code></pre>
+            <div class="terminal-output"><span>$ cargo run</span><br>Hola, AnderCode!</div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="demo" id="demo" aria-labelledby="demo-title">
+    <section class="shell project-index" id="proyecto" aria-labelledby="project-title">
+      <div class="section-heading">
+        <h2 id="project-title">Explora nuestros proyectos</h2>
+        <p>Elige una aplicación para probarla o conocer cómo la construimos.</p>
+      </div>
+      <div class="index-grid">
+        <a href="#calculadora" class="index-item"><span class="index-icon calc-icon" aria-hidden="true">±</span><span><strong>Calculadora</strong><small>Web + escritorio</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
+        <a href="#kanban" class="index-item"><span class="index-icon kanban-icon" aria-hidden="true">▥</span><span><strong>Kanban</strong><small>CRUD + SQLite</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
+        <a href="#pokedex" class="index-item"><span class="index-icon poke-icon" aria-hidden="true">◎</span><span><strong>Pokédex</strong><small>API externa</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
+        <a href="#chispa" class="index-item"><span class="index-icon game-icon" aria-hidden="true">▶</span><span><strong>Chispa</strong><small>Juego de plataformas</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
+        <a href="#escritorio" class="index-item"><span class="index-icon desk-icon" aria-hidden="true">▣</span><span><strong>Escritorio</strong><small>Aplicaciones nativas</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
+        <a href="#api" class="index-item"><span class="index-icon api-icon" aria-hidden="true">{ }</span><span><strong>Swagger API</strong><small>Documentación REST</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="project-section tone-light" id="calculadora" aria-labelledby="calculator-heading">
+      <div class="shell project-layout">
+        <div class="project-copy">
+          <div class="tags"><span>Rust</span><span>Axum</span><span>egui</span></div>
+          <h2 id="calculator-heading">Calculadora <span>AnderCode</span></h2>
+          <p>Un motor matemático compartido. La interfaz web envía las operaciones al servidor Rust y la versión de escritorio reutiliza la misma lógica.</p>
+          <ul class="feature-list"><li>Operaciones básicas, decimales y porcentajes.</li><li>Validaciones y control de errores en Rust.</li><li>Historial en la aplicación nativa.</li></ul>
+          <div class="hero-actions"><a class="btn btn-primary" href="#demo">Probar calculadora <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="https://github.com/Anders87x/Rust-Calculadora-AnderCode/blob/feature/calculadora-desktop/src/calculator.rs">Ver lógica en Rust <span aria-hidden="true">↗</span></a></div>
+          <p class="endpoint"><span>API REST</span><code>POST /api/calcular</code></p>
+        </div>
+        <div class="demo" id="demo" aria-labelledby="demo-title">
         <div class="demo-top">
           <div class="demo-heading"><span class="live-dot" aria-hidden="true"></span><div><h2 id="demo-title">Calculadora AnderCode</h2><p>Demo interactiva</p></div></div>
           <span id="server-status" class="server-status" role="status">Conectando…</span>
@@ -80,103 +113,145 @@
         <div class="demo-footer"><span>Procesamiento en Rust</span><span class="mono">POST /api/calcular</span></div>
         <noscript><p class="calc-message">Activa JavaScript para enviar las operaciones al servidor Rust.</p></noscript>
       </div>
+      </div>
     </section>
 
-    <section class="section project-section" id="proyecto" aria-labelledby="project-title">
-      <div class="shell">
-        <div class="section-heading">
-          <p class="eyebrow"><span class="eyebrow-line"></span> El proyecto</p>
-          <h2 id="project-title">Una lógica. Dos aplicaciones.</h2>
-          <p>La misma estructura de cálculo escrita en Rust alimenta una ventana de escritorio y una API web. Reutilizar código nos permite crecer sin duplicar las reglas del negocio.</p>
+    <section class="project-section" id="kanban" aria-labelledby="kanban-heading">
+      <div class="shell project-layout visual-first">
+        <div class="project-copy">
+          <div class="tags"><span>Rust</span><span>SQLite</span><span>CRUD</span></div>
+          <h2 id="kanban-heading">Tablero <span>Kanban</span></h2>
+          <p>Gestiona las tareas de un proyecto y aprende a crear aplicaciones que conservan sus datos. Mueve tarjetas entre columnas y actualiza su estado.</p>
+          <ul class="feature-list"><li>Crear, editar, eliminar y buscar tareas.</li><li>Prioridades y arrastrar y soltar.</li><li>Persistencia local con SQLite y API REST.</li></ul>
+          <div class="hero-actions"><a class="btn btn-primary" href="/kanban">Abrir tablero Kanban <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="/swagger-ui/">Consultar API</a></div>
+          <p class="endpoint"><span>API REST</span><code>/api/kanban/tareas</code></p>
         </div>
-        <div class="project-grid">
-          <article class="project-card">
-            <div class="project-top"><span class="mini-icon" aria-hidden="true">▣</span><span class="tech-label">Escritorio</span></div>
-            <h3>Aplicaciones nativas</h3>
-            <p>Un ejecutable para Windows con menú principal: calculadora con teclado e historial y Pokédex de 150 Pokémon. Ambas funcionan como pantallas nativas de Rust.</p>
-            <div class="code-line"><span aria-hidden="true">$</span> cargo run</div>
-            <a class="text-link" href="https://github.com/Anders87x/Rust-Calculadora-AnderCode/blob/feature/calculadora-desktop/src/desktop/app.rs">Explorar interfaz <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="project-card project-card-web">
-            <div class="project-top"><span class="mini-icon" aria-hidden="true">&lt;/&gt;</span><span class="tech-label">Web</span></div>
-            <h3>Servidor Axum</h3>
-            <p>Esta página se entrega desde Rust. HTML, CSS y JavaScript forman la interfaz, mientras el servidor recibe las operaciones y devuelve los resultados.</p>
-            <div class="code-line"><span aria-hidden="true">$</span> cargo run --no-default-features --features web --bin andercode_web</div>
-            <a class="text-link" href="/swagger-ui/">Consultar documentación Swagger <span aria-hidden="true">→</span></a>
-          </article>
-          <article class="project-card core-card">
-            <div class="project-top"><span class="mini-icon" aria-hidden="true">{ }</span><span class="tech-label">Núcleo compartido</span></div>
-            <h3>calculator.rs</h3>
-            <p>El motor de cálculo contiene el estado, la validación, las operaciones y pruebas unitarias. Es independiente de las interfaces.</p>
-            <div class="code-line"><span aria-hidden="true">$</span> cargo test --no-default-features</div>
-            <a class="text-link" href="https://github.com/Anders87x/Rust-Calculadora-AnderCode/blob/feature/calculadora-desktop/src/calculator.rs">Ver lógica en Rust <span aria-hidden="true">↗</span></a>
-          </article>
+        <div class="project-visual kanban-visual" aria-label="Vista ilustrativa del tablero con tareas de ejemplo">
+          <div class="visual-top"><span class="visual-title"><span class="visual-dot green-dot"></span> Tablero de tareas</span><span class="visual-caption">Ejemplo de tablero</span></div>
+          <div class="mock-board">
+            <div class="mock-column"><h3><span class="status-dot pending-dot"></span>Pendiente <span>2</span></h3><div class="mock-task"><b>Diseñar interfaz</b><span class="priority priority-high">Alta</span><small>UI / UX</small></div><div class="mock-task"><b>Crear modelos</b><span class="priority priority-med">Media</span><small>Rust</small></div></div>
+            <div class="mock-column"><h3><span class="status-dot doing-dot"></span>En progreso <span>1</span></h3><div class="mock-task"><b>Integrar SQLite</b><span class="priority priority-med">Media</span><small>Base de datos</small></div></div>
+            <div class="mock-column"><h3><span class="status-dot done-dot"></span>Completado <span>1</span></h3><div class="mock-task"><b>Iniciar proyecto</b><span class="priority priority-low">Baja</span><small>Cargo</small></div></div>
+          </div>
+          <div class="visual-bottom"><span>Organización por estado</span><span>SQLite</span></div>
         </div>
-        <article class="project-card" style="margin-top:17px">
-          <div class="project-top"><span class="mini-icon" aria-hidden="true">▦</span><span class="tech-label">Web · SQLite</span></div>
-          <h3>Tablero Kanban</h3>
-          <p>Organiza tareas, mueve las tarjetas entre estados y guarda tus datos de forma persistente con Rust, Axum y SQLite.</p>
-          <a class="text-link" href="/kanban">Abrir tablero Kanban <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="project-card" style="margin-top:17px">
-          <div class="project-top"><span class="mini-icon" aria-hidden="true">◎</span><span class="tech-label">Web · API externa</span></div>
-          <h3>Pokédex</h3>
-          <p>Explora los primeros 150 Pokémon, busca por nombre o número, filtra por tipo y descubre sus estadísticas y habilidades. Rust consume PokéAPI con reqwest y reutiliza sus respuestas.</p>
-          <a class="text-link" href="/pokemon">Abrir Pokédex <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="project-card" style="margin-top:17px">
-          <div class="project-top"><span class="mini-icon" aria-hidden="true">▶</span><span class="tech-label">Web · Canvas</span></div>
-          <h3>Chispa: Ruta del Cobre</h3>
-          <p>Un juego original de plataformas con cristales, drones, precipicios y dos modos: exploración y carrera automática. El mapa del nivel se entrega desde Rust y el navegador ejecuta la simulación en Canvas.</p>
-          <a class="text-link" href="/juego">Jugar ahora <span aria-hidden="true">→</span></a>
-        </article>
+      </div>
+    </section>
+
+    <section class="project-section tone-light" id="pokedex" aria-labelledby="pokemon-heading">
+      <div class="shell project-layout">
+        <div class="project-copy">
+          <div class="tags"><span>Rust</span><span>reqwest</span><span>PokéAPI</span></div>
+          <h2 id="pokemon-heading">Pokédex <span>150 Pokémon</span></h2>
+          <p>Consume una API pública desde Rust, procesa las respuestas y presenta un catálogo interactivo con imágenes y fichas de detalle.</p>
+          <ul class="feature-list"><li>Búsqueda por nombre o número y filtros por tipo.</li><li>Altura, peso, habilidades y estadísticas.</li><li>Consultas asíncronas y caché de datos.</li></ul>
+          <div class="hero-actions"><a class="btn btn-primary" href="/pokemon">Explorar Pokédex <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="https://pokeapi.co/">Conocer PokéAPI <span aria-hidden="true">↗</span></a></div>
+          <p class="endpoint"><span>API REST</span><code>/api/pokemon</code></p>
+        </div>
+        <div class="project-visual pokemon-visual" aria-label="Vista ilustrativa de registros Pokémon">
+          <div class="visual-top"><span class="visual-title"><span class="visual-dot blue-dot"></span> Catálogo Pokémon</span><span class="visual-caption">Datos de ejemplo</span></div>
+          <div class="catalogue-summary"><div><strong>150</strong><span> Pokémon</span></div><div class="mock-search">Nombre o número</div></div>
+          <div class="poke-list">
+            <div class="poke-row"><span class="poke-number grass-number">001</span><div class="poke-name"><strong>Bulbasaur</strong><small>#001</small></div><div class="type-list"><span class="type grass">Planta</span><span class="type poison">Veneno</span></div></div>
+            <div class="poke-row"><span class="poke-number fire-number">004</span><div class="poke-name"><strong>Charmander</strong><small>#004</small></div><div class="type-list"><span class="type fire">Fuego</span></div></div>
+            <div class="poke-row"><span class="poke-number water-number">007</span><div class="poke-name"><strong>Squirtle</strong><small>#007</small></div><div class="type-list"><span class="type water">Agua</span></div></div>
+            <div class="poke-row"><span class="poke-number electric-number">025</span><div class="poke-name"><strong>Pikachu</strong><small>#025</small></div><div class="type-list"><span class="type electric">Eléctrico</span></div></div>
+          </div>
+          <div class="visual-bottom"><span>Fuente de datos: PokéAPI</span><span>#001 – #150</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-section game-section" id="chispa" aria-labelledby="game-heading">
+      <div class="shell project-layout visual-first">
+        <div class="project-copy">
+          <div class="tags"><span>Axum</span><span>Canvas</span><span>JavaScript</span></div>
+          <h2 id="game-heading">Chispa: <span>Ruta del Cobre</span></h2>
+          <p>Un videojuego original de plataformas. Salta entre obstáculos, reúne cristales y guía al pequeño robot hasta la baliza en el desierto.</p>
+          <ul class="feature-list"><li>Exploración y carrera automática.</li><li>Colisiones, enemigos, tres vidas y punto de control.</li><li>Configuración del nivel servida desde Rust.</li></ul>
+          <div class="hero-actions"><a class="btn btn-primary" href="/juego">Jugar a Chispa <span aria-hidden="true">▶</span></a><a class="btn btn-outline" href="/api/juego/nivel">Ver JSON del nivel</a></div>
+          <p class="endpoint"><span>API REST</span><code>/api/juego/nivel</code></p>
+        </div>
+        <div class="project-visual game-visual">
+          <div class="visual-top"><span class="visual-title"><span class="visual-dot amber-dot"></span> Chispa: Ruta del Cobre</span><span class="visual-caption">Nivel 01</span></div>
+          <div class="game-picture"><img src="/portal/chispa-preview.webp" alt="Escenario de Chispa: un robot explorador, cristales turquesa, plataformas y drones en el desierto" width="960" height="480" loading="lazy"></div>
+          <div class="game-preview-footer"><span><kbd>←</kbd> <kbd>→</kbd> Movimiento</span><span><kbd>Espacio</kbd> Saltar</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-section tone-light" id="escritorio" aria-labelledby="desktop-heading">
+      <div class="shell project-layout">
+        <div class="project-copy">
+          <div class="tags"><span>Rust</span><span>eframe</span><span>egui</span></div>
+          <h2 id="desktop-heading">Aplicaciones <span>de escritorio</span></h2>
+          <p>Una ventana nativa con accesos a la calculadora y la Pokédex, sin depender del navegador ni de un servidor web local para iniciar.</p>
+          <ul class="feature-list"><li>Compilación de un ejecutable para Windows.</li><li>Navegación nativa y estado compartido.</li><li>Logs con niveles de diagnóstico durante desarrollo.</li></ul>
+          <div class="hero-actions"><a class="btn btn-primary" href="https://github.com/Anders87x/Rust-Calculadora-AnderCode/blob/feature/calculadora-desktop/README.md">Guía de ejecución <span aria-hidden="true">↗</span></a><a class="btn btn-outline" href="https://github.com/Anders87x/Rust-Calculadora-AnderCode/blob/feature/calculadora-desktop/src/desktop/app.rs">Código de escritorio <span aria-hidden="true">↗</span></a></div>
+          <p class="endpoint"><span>Ejecutar localmente</span><code>cargo run</code></p>
+        </div>
+        <div class="project-visual desktop-visual" aria-label="Vista ilustrativa del menú de la aplicación nativa">
+          <div class="desktop-titlebar"><span>AnderCode | Aplicaciones Rust</span><span aria-hidden="true">— &nbsp;□ &nbsp;×</span></div>
+          <div class="desktop-nav"><strong>AnderCode</strong><span>Inicio</span><span>Calculadora</span><span>Pokédex</span></div>
+          <div class="desktop-main"><h3>Bienvenido a AnderCode</h3><p>Selecciona una aplicación</p><div class="desktop-modules"><div><span class="desktop-module-icon">±</span><strong>Calculadora</strong><small>Operaciones e historial</small></div><div><span class="desktop-module-icon">150</span><strong>Pokédex</strong><small>Catálogo y detalles</small></div></div></div>
+          <div class="visual-bottom"><span>Ilustración de la interfaz</span><span>hola_rust.exe</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-section" id="api" aria-labelledby="api-heading">
+      <div class="shell project-layout visual-first">
+        <div class="project-copy">
+          <div class="tags"><span>Axum</span><span>OpenAPI</span><span>Swagger UI</span></div>
+          <h2 id="api-heading">Documentación <span>API REST</span></h2>
+          <p>Explora los endpoints del laboratorio, consulta los esquemas y prueba las solicitudes de los proyectos desde una interfaz interactiva.</p>
+          <ul class="feature-list"><li>Documentación generada desde los modelos Rust.</li><li>Pruebas de los endpoints y respuestas JSON.</li><li>Swagger UI disponible en el servidor local.</li></ul>
+          <div class="hero-actions"><a class="btn btn-primary" href="/swagger-ui/">Abrir Swagger API <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="/api-docs/openapi.json">Ver OpenAPI JSON</a></div>
+          <p class="endpoint"><span>Especificación</span><code>/api-docs/openapi.json</code></p>
+        </div>
+        <div class="project-visual api-visual" aria-label="Ejemplos de las rutas API">
+          <div class="visual-top"><span class="visual-title"><span class="visual-dot green-dot"></span> AnderCode API REST</span><span class="visual-caption">OpenAPI</span></div>
+          <div class="route-list">
+            <div class="route-item"><span class="method get">GET</span><code>/api/proyecto</code><small>Proyecto</small></div>
+            <div class="route-item"><span class="method post">POST</span><code>/api/calcular</code><small>Calculadora</small></div>
+            <div class="route-item"><span class="method get">GET</span><code>/api/kanban/tareas</code><small>Kanban</small></div>
+            <div class="route-item"><span class="method put">PUT</span><code>/api/kanban/tareas/{id}</code><small>Kanban</small></div>
+            <div class="route-item"><span class="method get">GET</span><code>/api/pokemon</code><small>Pokédex</small></div>
+            <div class="route-item"><span class="method get">GET</span><code>/api/juego/nivel</code><small>Chispa</small></div>
+          </div>
+          <div class="visual-bottom"><span>Ejemplos de endpoints</span><span>JSON · HTTP</span></div>
+        </div>
       </div>
     </section>
 
     <section class="shell section technologies" id="tecnologias" aria-labelledby="tech-title">
-      <div class="section-heading">
-        <p class="eyebrow"><span class="eyebrow-line"></span> Nuestra tecnología</p>
-        <h2 id="tech-title">Del lenguaje al producto.</h2>
-        <p>Un entorno para aprender programación de sistemas, interfaces gráficas y desarrollo backend.</p>
-      </div>
+      <div class="section-heading"><h2 id="tech-title">Tecnologías que utilizamos</h2><p>Un entorno para aprender desarrollo de software con Rust.</p></div>
       <div class="tech-grid">
-        <article><span class="tech-symbol rust-symbol" aria-hidden="true">R</span><div><h3>Rust</h3><p>Lógica, seguridad de memoria y rendimiento.</p></div></article>
+        <article><img class="tech-rust" src="/portal/rust-logo.svg" alt="" width="42" height="42" loading="lazy"><div><h3>Rust</h3><p>Lógica, seguridad de memoria y rendimiento.</p></div></article>
         <article><span class="tech-symbol" aria-hidden="true">AX</span><div><h3>Axum + Tokio</h3><p>Servidor HTTP y ejecución asíncrona.</p></div></article>
         <article><span class="tech-symbol" aria-hidden="true">eg</span><div><h3>egui + eframe</h3><p>Interfaces gráficas de escritorio.</p></div></article>
         <article><span class="tech-symbol" aria-hidden="true">CG</span><div><h3>Cargo</h3><p>Dependencias, compilación y pruebas.</p></div></article>
-        <article><span class="tech-symbol" aria-hidden="true">DB</span><div><h3>SQLite</h3><p>Persistencia local de las tareas del Kanban.</p></div></article>
-        <article><span class="tech-symbol" aria-hidden="true">HTTP</span><div><h3>reqwest</h3><p>Consumo asíncrono de APIs HTTPS desde Rust.</p></div></article>
+        <article><span class="tech-symbol" aria-hidden="true">DB</span><div><h3>SQLite</h3><p>Persistencia local de tareas.</p></div></article>
+        <article><span class="tech-symbol" aria-hidden="true">HTTP</span><div><h3>reqwest</h3><p>Consumo asíncrono de APIs HTTPS.</p></div></article>
+        <article><span class="tech-symbol" aria-hidden="true">JS</span><div><h3>Canvas + JS</h3><p>Renderizado y física del juego web.</p></div></article>
+        <article><span class="tech-symbol" aria-hidden="true">API</span><div><h3>Swagger UI</h3><p>Documentación interactiva OpenAPI.</p></div></article>
       </div>
     </section>
 
-    <section class="shell section" id="andercode" aria-labelledby="about-title">
+    <section class="shell about-section" id="andercode" aria-labelledby="about-title">
       <div class="about">
-        <div class="about-main">
-          <p class="eyebrow"><span class="eyebrow-line"></span> Sobre AnderCode</p>
-          <h2 id="about-title">Aprende creando.</h2>
-          <p>AnderCode es un espacio de formación tecnológica en español creado por Davis Anderson Bastidas. Compartimos proyectos prácticos, cursos de programación, desarrollo web y móvil, inteligencia artificial y automatización.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="https://anderson-bastidas.com/">Explorar cursos y proyectos <span aria-hidden="true">↗</span></a>
-            <a class="btn btn-outline" href="https://centro-educatic.com/">Centro Educatic</a>
-          </div>
-        </div>
-        <div class="about-code" aria-label="Ejemplo de Rust">
-          <div class="terminal-top"><span></span><span></span><span></span><span class="terminal-title">main.rs</span></div>
-          <pre><code><span class="code-purple">fn</span> <span class="code-blue">main</span>() {
-    <span class="code-orange">println!</span>(<span class="code-green">"Hola, AnderCode!"</span>);
-}</code></pre>
-          <div class="terminal-output"><span>$ cargo run</span><br>Hola, AnderCode!</div>
-        </div>
+        <div><p class="eyebrow"><span class="eyebrow-line"></span> Sobre AnderCode</p><h2 id="about-title">Aprende creando.</h2><p>AnderCode es un espacio de formación tecnológica en español creado por Davis Anderson Bastidas. Compartimos proyectos prácticos, cursos de programación, desarrollo web y móvil, inteligencia artificial y automatización.</p></div>
+        <div class="about-actions"><a class="btn btn-primary" href="https://anderson-bastidas.com/">Cursos y proyectos <span aria-hidden="true">↗</span></a><a class="btn btn-outline" href="https://centro-educatic.com/">Centro Educatic <span aria-hidden="true">↗</span></a></div>
       </div>
     </section>
   </main>
-
   <footer class="site-footer">
     <div class="shell footer-inner">
       <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Ander<span>Code</span></span></a>
-      <p>Proyecto educativo de Rust · Davis Anderson Bastidas</p>
-      <a href="https://github.com/Anders87x/Rust-Calculadora-AnderCode">GitHub ↗</a>
+      <p>Proyecto educativo independiente de AnderCode · Davis Anderson Bastidas</p>
+      <nav aria-label="Enlaces del pie"><a href="#tecnologias">Tecnologías</a><a href="#andercode">AnderCode</a><a href="https://github.com/Anders87x/Rust-Calculadora-AnderCode">GitHub ↗</a></nav>
     </div>
+    <div class="shell attribution">Logotipo de Rust: <a href="https://github.com/rust-lang/rust-artwork/tree/main/logo">Rust Project</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, sin modificaciones. Rust es una marca de Rust Foundation. Este proyecto no es oficial ni está afiliado a ella.</div>
   </footer>
 </body>
 </html>

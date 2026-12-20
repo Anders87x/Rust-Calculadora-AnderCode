@@ -2,6 +2,18 @@
 
 Aplicaciones sobre el proyecto original `hola_rust`: una suite de escritorio con egui/eframe y un portal con Axum/Tokio. Ambas interfaces reutilizan el motor de cálculo y el cliente de PokéAPI en Rust. El portal incluye además un Kanban con SQLite y un juego de plataformas original. La aplicación de escritorio no requiere tecnologías web.
 
+## Portal principal de AnderCode
+
+El portal web agrupa los ejemplos en seis secciones: calculadora (demo interactiva), Kanban, Pokédex, Chispa, aplicaciones nativas y documentación Swagger. Tiene enlaces rápidos a cada proyecto, diseño adaptable y recursos integrados en el ejecutable. Las vistas del Kanban, Pokédex y escritorio son ilustraciones con datos de ejemplo; la vista de Chispa se generó con el renderizador del propio juego. No requiere cargar imágenes de terceros en la landing.
+
+El [logotipo oficial de Rust (versión white-outline)](https://github.com/rust-lang/rust-artwork/blob/main/logo/rust-logo-white-outline.svg) se distribuye sin modificaciones bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) y pertenece al Rust Project. Rust es una marca de la Rust Foundation; este portal educativo de AnderCode no es oficial ni está afiliado a ella.
+
+```powershell
+cargo run --no-default-features --features web --bin andercode_web
+```
+
+Abre [http://127.0.0.1:3000](http://127.0.0.1:3000).
+
 ## Aplicación de escritorio
 
 Al abrir `hola_rust.exe` (o ejecutar `cargo run`), el menú principal permite acceder a **Calculadora** y **Pokédex**. Las dos pantallas comparten una única ventana nativa. El menú superior permite cambiar de aplicación sin perder el historial de la calculadora ni los filtros del catálogo.
@@ -311,12 +323,13 @@ hola_rust/
 │               ├── repository.rs
 │               └── schema.sql
 ├── web/
-│   ├── portal/                 # index.html, styles.css, app.js
+│   ├── portal/                 # index.html, styles.css, app.js y assets/
 │   ├── kanban/                 # index.html, styles.css, app.js
 │   ├── pokemon/                # index.html, styles.css, app.js
 │   └── juego/                 # index.html, styles.css, app.js, level.json
 ├── tests/
-│   └── juego.test.cjs          # Pruebas de la simulación Canvas
+│   ├── juego.test.cjs          # Pruebas de la simulación Canvas
+│   └── portal.test.cjs          # Pruebas de navegación y demo de cálculo
 └── data/                       # SQLite local (ignorado por Git)
 ```
 

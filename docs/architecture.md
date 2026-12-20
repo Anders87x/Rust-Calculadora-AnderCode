@@ -42,6 +42,10 @@ flowchart TD
 - `modules/`: contiene los ejemplos web. No coloca reglas de negocio o SQL directamente en el arranque del servidor.
 - `web/`: recursos de interfaz agrupados por ejemplo. Se incorporan al ejecutable en la compilación usando `include_str!`; no es necesario copiar los recursos junto al EXE.
 
+## Portal de proyectos
+
+El módulo `portal.rs` sirve la landing desde `web/portal/`. Su HTML organiza cada ejemplo en una sección independiente, conserva la demo de cálculo y enlaza a Kanban, Pokédex, Chispa y Swagger. Los recursos propios se integran mediante `include_str!` e `include_bytes!`, de modo que la página principal no depende de un CDN. Para añadir otra sección, registra su enlace en la navegación, en el índice y en la lista de proyectos, y comprueba que los ID y las rutas sean únicos.
+
 ## Capas de un ejemplo con base de datos: Kanban
 
 | Archivo | Responsabilidad |

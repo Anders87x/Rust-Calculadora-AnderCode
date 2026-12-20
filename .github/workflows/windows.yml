@@ -20,8 +20,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Pruebas del juego de plataformas
-        run: node --test tests/juego.test.cjs
+      - name: Pruebas del juego y portal
+        run: node --test tests/juego.test.cjs tests/portal.test.cjs
       - name: Pruebas del motor sin dependencias opcionales
         run: cargo +stable test --no-default-features
       - name: Pruebas unitarias de escritorio
@@ -61,6 +61,13 @@ jobs:
             foreach ($asset in @("styles.css", "app.js")) {
               if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso no disponible" }
             }
+            foreach ($section in @("calculadora", "kanban", "pokedex", "chispa", "escritorio", "api")) {
+              if ($page.Content -notmatch ('id="' + $section + '"')) { throw "Falta sección del portal: $section" }
+            }
+            $rustLogo = Invoke-WebRequest "http://127.0.0.1:38080/portal/rust-logo.svg"
+            if ($rustLogo.StatusCode -ne 200 -or $rustLogo.Headers.'Content-Type' -notmatch "image/svg\+xml") { throw "Logo de Rust incorrecto" }
+            $preview = Invoke-WebRequest "http://127.0.0.1:38080/portal/chispa-preview.webp"
+            if ($preview.StatusCode -ne 200 -or $preview.Headers.'Content-Type' -notmatch "image/webp") { throw "Vista previa del juego incorrecta" }
             $body = @{ keys = @("1", "2", "*", "7", "=") } | ConvertTo-Json
             $result = Invoke-RestMethod "http://127.0.0.1:38080/api/calcular" -Method Post -ContentType "application/json" -Body $body
             if ($result.display -ne "84") { throw "Resultado incorrecto" }

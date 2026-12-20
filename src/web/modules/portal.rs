@@ -7,6 +7,8 @@ use utoipa::{OpenApi, ToSchema};
 const INDEX: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/web/portal/index.html"));
 const CSS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/web/portal/styles.css"));
 const JS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/web/portal/app.js"));
+const RUST_LOGO: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/web/portal/assets/rust-logo.svg"));
+const CHISPA_PREVIEW: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/web/portal/assets/chispa-preview.webp"));
 
 /// Datos generales y disponibilidad del servidor AnderCode.
 #[derive(Serialize, ToSchema)]
@@ -47,6 +49,12 @@ pub(crate) fn router() -> Router {
         }))
         .route("/app.js", get(|| async {
             ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], JS)
+        }))
+        .route("/portal/rust-logo.svg", get(|| async {
+            ([(header::CONTENT_TYPE, "image/svg+xml")], RUST_LOGO)
+        }))
+        .route("/portal/chispa-preview.webp", get(|| async {
+            ([(header::CONTENT_TYPE, "image/webp")], CHISPA_PREVIEW)
         }))
         .route("/api/proyecto", get(project_info))
 }
