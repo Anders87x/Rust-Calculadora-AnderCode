@@ -36,6 +36,23 @@ async function fetchStatus(fetcher = fetch) {
     return data;
 }
 
+async function fetchConfiguration(fetcher = fetch) {
+    const data = await readResponse(await fetcher("/api/ollama/configuracion", {cache:"no-store"}));
+    if (data?.model !== MODEL || typeof data.system_prompt !== "string" || !data.system_prompt.trim() ||
+        typeof data.user_suffix !== "string" || typeof data.stream !== "boolean" || typeof data.think !== "boolean" ||
+        typeof data.keep_alive !== "string" || !data.options || typeof data.options !== "object" ||
+        !Number.isFinite(data.options.temperature) || !Number.isInteger(data.options.num_ctx) ||
+        !Number.isInteger(data.options.num_predict) || !data.format || typeof data.format !== "object") {
+        throw new Error("No se pudo leer la configuración del chat.");
+    }
+    return data;
+}
+
+function displayOptions(config) {
+    const {model, stream, think, keep_alive, options, format} = config;
+    return JSON.stringify({model, stream, think, keep_alive, options, format}, null, 2);
+}
+
 async function sendChat(messages, fetcher = fetch) {
     const data = await readResponse(await fetcher("/api/ollama/chat", {
         method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({messages})
@@ -44,12 +61,50 @@ async function sendChat(messages, fetcher = fetch) {
     return data;
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = {MODEL, byteLength, buildHistory, fetchStatus, sendChat};
+if (typeof module !== "undefined" && module.exports) module.exports = {MODEL, byteLength, buildHistory, fetchStatus, fetchConfiguration, displayOptions, sendChat};
 
 if (typeof document !== "undefined") {
     const $ = id => document.getElementById(id);
     const prompt = $("prompt"), messages = $("messages");
     let history = [], pending = false, ready = false, checking = false;
+    let config = null, loadingConfig = false;
+
+    async function loadConfig() {
+        if (loadingConfig) return;
+        loadingConfig = true;
+        $("retry-config").hidden = true;
+        $("copy-system-prompt").disabled = true;
+        $("config-feedback").textContent = "Cargando configuración desde Rust…";
+        try {
+            config = await fetchConfiguration();
+            $("system-prompt").textContent = config.system_prompt;
+            $("model-options").textContent = displayOptions(config);
+            $("user-suffix").textContent = "Sufijo que Rust añade a la última pregunta: " + JSON.stringify(config.user_suffix);
+            $("config-feedback").textContent = "";
+            $("copy-system-prompt").disabled = false;
+        } catch (error) {
+            config = null;
+            $("system-prompt").textContent = "Prompt no disponible.";
+            $("model-options").textContent = "Parámetros no disponibles.";
+            $("user-suffix").textContent = "";
+            $("config-feedback").textContent = error.message || "No se pudo consultar la configuración de Rust.";
+            $("retry-config").hidden = false;
+        } finally { loadingConfig = false; }
+    }
+
+    $("system-config").addEventListener("toggle", () => {
+        if ($("system-config").open && !config) loadConfig();
+    });
+    $("retry-config").addEventListener("click", loadConfig);
+    $("copy-system-prompt").addEventListener("click", async () => {
+        if (!config) return;
+        try {
+            await navigator.clipboard.writeText(config.system_prompt);
+            $("config-feedback").textContent = "Prompt copiado.";
+        } catch {
+            $("config-feedback").textContent = "No se pudo copiar automáticamente. Puedes seleccionar el texto del prompt.";
+        }
+    });
 
     function updateControls() {
         const size = byteLength(prompt.value);

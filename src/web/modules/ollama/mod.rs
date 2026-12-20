@@ -23,6 +23,7 @@ Devuelve exclusivamente un objeto JSON de la forma {"respuesta":"Texto final en 
 En "respuesta" incluye solo la respuesta que debe leer el usuario; no repitas la pregunta ni expliques cómo decidiste responder.
 Ejemplo: si te preguntan "¿Cómo te llamas?", devuelve {"respuesta":"¡Hola! Me llamo Qwen. ¿En qué puedo ayudarte?"}.
 /no_think"#;
+const USER_SUFFIX: &str = "\n/no_think";
 const MAX_MESSAGES: usize = 11;
 const MAX_MESSAGE_BYTES: usize = 6 * 1024;
 const MAX_HISTORY_BYTES: usize = 12 * 1024;
@@ -99,11 +100,25 @@ struct FinalAnswer {
     respuesta: String,
 }
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize, ToSchema)]
 struct ChatOptions {
     num_ctx: u32,
     num_predict: u32,
-    temperature: f32,
+    temperature: f64,
+}
+
+/// Configuración educativa de solo lectura, sin historial ni secretos.
+#[derive(Debug, Serialize, ToSchema)]
+struct ChatConfiguration {
+    model: &'static str,
+    system_prompt: &'static str,
+    user_suffix: &'static str,
+    stream: bool,
+    think: bool,
+    keep_alive: &'static str,
+    options: ChatOptions,
+    #[schema(value_type = Object)]
+    format: Value,
 }
 
 #[derive(Deserialize)]
@@ -150,7 +165,7 @@ fn provider_messages(input: &ChatInput) -> Vec<ProviderMessage> {
     // Reutiliza solo las respuestas visibles como ejemplos del formato, no razonamiento interno.
     for (index, message) in input.messages.iter().enumerate() {
         let (role, content) = match message.role {
-            ChatRole::User if index + 1 == input.messages.len() => ("user", format!("{}\n/no_think", message.content)),
+            ChatRole::User if index + 1 == input.messages.len() => ("user", format!("{}{}", message.content, USER_SUFFIX)),
             ChatRole::User => ("user", message.content.clone()),
             ChatRole::Assistant => ("assistant", json!({"respuesta": message.content}).to_string()),
         };
@@ -171,6 +186,20 @@ fn final_answer_schema() -> Value {
         "required": ["respuesta"],
         "additionalProperties": false
     })
+}
+
+// Una sola fuente para los parámetros consultables y para la solicitud real.
+fn chat_configuration() -> ChatConfiguration {
+    ChatConfiguration {
+        model: MODEL,
+        system_prompt: SYSTEM_PROMPT,
+        user_suffix: USER_SUFFIX,
+        stream: false,
+        think: false,
+        keep_alive: "2m",
+        options: ChatOptions { num_ctx: 4096, num_predict: 512, temperature: 0.2 },
+        format: final_answer_schema(),
+    }
 }
 
 /// No publica texto crudo de Ollama. Algunas versiones incluyen <think> en content;
@@ -242,14 +271,15 @@ impl OllamaService {
         let _permit = self.slot.try_acquire().map_err(|_| ApiError::busy())?;
         let start = Instant::now();
         let messages = provider_messages(&input);
+        let config = chat_configuration();
         let request = ChatRequest {
-            model: MODEL,
+            model: config.model,
             messages: &messages,
-            format: final_answer_schema(),
-            stream: false,
-            think: false,
-            keep_alive: "2m",
-            options: ChatOptions { num_ctx: 4096, num_predict: 512, temperature: 0.2 },
+            format: config.format,
+            stream: config.stream,
+            think: config.think,
+            keep_alive: config.keep_alive,
+            options: config.options,
         };
         let response = self.client.post(format!("{}/api/chat", self.base_url))
             .json(&request).send().await.map_err(transport_error)?;
@@ -324,6 +354,13 @@ async fn status(State(service): State<OllamaService>, headers: HeaderMap) -> Res
     service.status().await.map(Json)
 }
 
+/// Consulta el prompt y los parámetros públicos del ejemplo sin contactar a Ollama.
+#[utoipa::path(get, path = "/api/ollama/configuracion", tag = "Ollama", operation_id = "configuracionOllama",
+    responses((status = 200, description = "Configuración de solo lectura del chat local", body = ChatConfiguration)))]
+async fn configuration() -> Json<ChatConfiguration> {
+    Json(chat_configuration())
+}
+
 /// Envía el historial reciente a qwen3:4b y solicita únicamente la respuesta final en español.
 #[utoipa::path(post, path = "/api/ollama/chat", tag = "Ollama", operation_id = "chatOllama",
     request_body = ChatInput,
@@ -344,7 +381,7 @@ async fn chat(State(service): State<OllamaService>, headers: HeaderMap, Json(inp
 }
 
 #[derive(OpenApi)]
-#[openapi(paths(status, chat), components(schemas(ChatRole, ChatMessage, ChatInput, OllamaStatus, ChatOutput)),
+#[openapi(paths(status, chat, configuration), components(schemas(ChatRole, ChatMessage, ChatInput, OllamaStatus, ChatOutput, ChatConfiguration, ChatOptions)),
     tags((name = "Ollama", description = "Chat en español con qwen3:4b en la misma máquina. No requiere API key ni un servicio cloud.")))]
 pub(crate) struct OllamaApi;
 
@@ -354,6 +391,7 @@ pub(crate) fn router(service: OllamaService) -> Router {
         .route("/ollama.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], CSS) }))
         .route("/ollama.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], JS) }))
         .route("/api/ollama/estado", get(status))
+        .route("/api/ollama/configuracion", get(configuration))
         .route("/api/ollama/chat", post(chat))
         .with_state(service)
 }
@@ -380,7 +418,7 @@ mod tests {
                     assert_eq!(body["stream"], false);
                     assert_eq!(body["think"], false);
                     assert_eq!(body["messages"][0]["role"], "system");
-                    assert!(body["messages"][0]["content"].as_str().unwrap().contains("Responde en español"));
+                    assert_eq!(body["messages"][0]["content"], SYSTEM_PROMPT);
                     assert_eq!(body["messages"][1]["role"], "user");
                     assert_eq!(body["messages"][1]["content"], "Hola\n/no_think");
                     assert_eq!(body["format"]["required"], json!(["respuesta"]));
@@ -388,6 +426,12 @@ mod tests {
                     assert_eq!(body["options"]["num_ctx"], 4096);
                     assert_eq!(body["options"]["num_predict"], 512);
                     assert!((body["options"]["temperature"].as_f64().unwrap() - 0.2).abs() < 0.0001);
+                    let config = serde_json::to_value(chat_configuration()).unwrap();
+                    for key in ["model", "format", "stream", "think", "keep_alive", "options"] {
+                        assert_eq!(body[key], config[key], "Configuración diferente para {key}");
+                    }
+                    assert_eq!(body["messages"][0]["content"], config["system_prompt"]);
+                    assert!(body["messages"][1]["content"].as_str().unwrap().ends_with(config["user_suffix"].as_str().unwrap()));
                     Json(reply)
                 }
             }));
@@ -442,6 +486,25 @@ mod tests {
         assert_eq!(message.status(), StatusCode::FORBIDDEN);
         server.abort();
         upstream.abort();
+    }
+
+    #[tokio::test]
+    async fn configuration_is_read_only_and_available_without_ollama() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        // Chat deshabilitado y sin ninguna instancia de Ollama.
+        let service = OllamaService::new(false).unwrap();
+        let server = tokio::spawn(async move { axum::serve(listener, router(service)).await.unwrap() });
+        let client = reqwest::Client::builder().no_proxy().build().unwrap();
+        let response = client.get(format!("{base}/api/ollama/configuracion")).send().await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let config: Value = response.json().await.unwrap();
+        assert_eq!(config, serde_json::to_value(chat_configuration()).unwrap());
+        assert_eq!(config["system_prompt"], SYSTEM_PROMPT);
+        assert_eq!(config["user_suffix"], USER_SUFFIX);
+        let write = client.post(format!("{base}/api/ollama/configuracion")).json(&json!({"system_prompt":"cambiar"})).send().await.unwrap();
+        assert_eq!(write.status(), StatusCode::METHOD_NOT_ALLOWED);
+        server.abort();
     }
 
     #[test]

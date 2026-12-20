@@ -72,13 +72,14 @@ mod tests {
             ("/api/laboratorio/ejecutar", "post", "200"),
             ("/api/ollama/estado", "get", "200"),
             ("/api/ollama/chat", "post", "200"),
+            ("/api/ollama/configuracion", "get", "200"),
         ] {
             let operation = &doc["paths"][path][method];
             assert!(operation.is_object(), "Falta {method} {path}");
             assert!(operation["responses"][success].is_object());
         }
 
-        for name in ["Task", "TaskInput", "StatusInput", "ErrorBody", "CalculateRequest", "PokemonSummary", "PokemonDetail", "Level", "Point", "Block", "Patrol", "ExecuteInput", "ExecuteOutput", "OllamaStatus", "ChatInput", "ChatMessage", "ChatRole", "ChatOutput"] {
+        for name in ["Task", "TaskInput", "StatusInput", "ErrorBody", "CalculateRequest", "PokemonSummary", "PokemonDetail", "Level", "Point", "Block", "Patrol", "ExecuteInput", "ExecuteOutput", "OllamaStatus", "ChatInput", "ChatMessage", "ChatRole", "ChatOutput", "ChatConfiguration", "ChatOptions"] {
             assert!(doc["components"]["schemas"][name].is_object(), "Falta esquema {name}");
         }
         assert!(doc["paths"]["/api/kanban/tareas"]["post"]["requestBody"]["content"]["application/json"].is_object());

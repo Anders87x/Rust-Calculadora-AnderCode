@@ -2,7 +2,7 @@ const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {buildHistory, sendChat, fetchStatus, byteLength, MODEL} = require("../web/ollama/app.js");
+const {buildHistory, sendChat, fetchStatus, fetchConfiguration, displayOptions, byteLength, MODEL} = require("../web/ollama/app.js");
 
 test("mensaje inicial, contexto y límites por pares", () => {
     assert.deepEqual(buildHistory([], " Hola "), [{role:"user",content:"Hola"}]);
@@ -42,11 +42,31 @@ test("chat envía exclusivamente mensajes y consume respuesta real", async () =>
     await assert.rejects(sendChat(messages,async()=>({ok:true,json:async()=>({model:MODEL,reply:"",duration_ms:0})})),/respuesta válida/);
 });
 
+test("obtiene el prompt exacto y configura la vista sin contactar Ollama", async () => {
+    const expected = {
+        model: MODEL, system_prompt:"Responde en español.\n/no_think", user_suffix:"\n/no_think",
+        stream:false, think:false, keep_alive:"2m",
+        options:{num_ctx:4096,num_predict:512,temperature:0.2},
+        format:{type:"object",required:["respuesta"],properties:{respuesta:{type:"string"}},additionalProperties:false}
+    };
+    const result = await fetchConfiguration(async(url, options) => {
+        assert.equal(url,"/api/ollama/configuracion");
+        assert.equal(options.cache,"no-store");
+        return {ok:true,json:async()=>expected};
+    });
+    assert.equal(result.system_prompt,expected.system_prompt);
+    const parameters=JSON.parse(displayOptions(result));
+    for(const key of ["model","stream","think","keep_alive","options","format"]) assert.deepEqual(parameters[key],expected[key]);
+    assert.equal(Object.hasOwn(parameters,"system_prompt"),false);
+    await assert.rejects(fetchConfiguration(async()=>({ok:true,json:async()=>({...expected,system_prompt:""})})),/configuración/);
+    await assert.rejects(fetchConfiguration(async()=>({ok:false,json:async()=>({error:"Servidor no disponible"})})),/Servidor no disponible/);
+});
+
 test("recursos locales y enlaces del portal", ()=>{
     const portal=fs.readFileSync(path.join(__dirname,"../web/portal/index.html"),"utf8");
     assert(portal.includes('id="ollama"')); assert(portal.includes('href="/ollama"'));
     const page=fs.readFileSync(path.join(__dirname,"../web/ollama/index.html"),"utf8");
-    for(const id of ["connection-status","check","prompt","chat-form","messages","send","waiting","error","new-chat"])assert(page.includes('id="'+id+'"'),id);
+    for(const id of ["connection-status","check","prompt","chat-form","messages","send","waiting","error","new-chat","system-config","system-prompt","copy-system-prompt","model-options","user-suffix","retry-config"])assert(page.includes('id="'+id+'"'),id);
     assert(page.includes("/ollama.js"));assert(page.includes("/ollama.css"));
     assert(!page.includes('src="http'));
 });

@@ -9,3 +9,22 @@
 footer{display:flex;justify-content:space-between;gap:12px;width:min(1360px,calc(100% - 48px));margin:24px auto 0;padding:16px 0;color:var(--muted);border-top:1px solid var(--line);font-size:12px}
 @media(max-width:960px){.layout{grid-template-columns:230px minmax(0,1fr);gap:12px}.sidebar .panel{padding:14px}.suggestions{grid-template-columns:1fr;max-width:350px;gap:7px}.empty{gap:9px}.suggestion{padding:9px 11px}.chat-scroll{height:490px}.intro{align-items:flex-start;flex-direction:column;gap:10px}}
 @media(max-width:700px){.shell,footer{width:calc(100% - 24px)}.header{padding:12px}nav{gap:13px}nav a{font-size:12px}.intro{padding:23px 0 16px}.layout{display:flex;flex-direction:column;gap:13px}.sidebar{display:contents}.connection{width:100%;order:0}.chat{width:100%;min-height:0;order:1}.guide{width:100%;order:2}.chat-head{padding:12px 11px}.chat-scroll{height:420px;padding:15px 11px}.composer-wrap{padding:12px 11px}.details{margin:10px 0;gap:5px}.turn-content{max-width:calc(100% - 39px)}.bubble{padding:9px 11px}}
+
+/* Configuración educativa: lectura de los valores reales de Rust. */
+.prompt-panel{margin-bottom:18px}
+.prompt-panel summary{display:flex;gap:12px;align-items:center;cursor:pointer;padding:15px 18px;font-weight:700;list-style:none}
+.prompt-panel summary::-webkit-details-marker{display:none}
+.prompt-panel summary::before{content:"";width:8px;height:8px;flex:0 0 8px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg);transition:transform .15s}
+.prompt-panel[open] summary::before{transform:rotate(45deg)}
+.prompt-panel summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.prompt-readonly{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:11px;font-weight:500}
+.prompt-panel-content{border-top:1px solid var(--line);padding:16px 18px}
+.prompt-config-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin:15px 0;align-items:start}
+.prompt-config-grid section{min-width:0}
+.prompt-block-head{min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.prompt-block-head h2{font-size:14px;color:var(--text)}
+.prompt-code{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:440px;overflow:auto;background:#0f1721;border:1px solid var(--line);border-radius:8px;padding:13px;color:#dce8f6;font:13px/1.65 var(--mono);tab-size:4}
+.prompt-suffix{margin:8px 0 0;overflow-wrap:anywhere}
+#config-feedback:empty{display:none}
+#retry-config{margin-top:10px}
+@media(max-width:700px){.prompt-panel summary{padding:13px 12px;gap:8px;font-size:13px}.prompt-panel-content{padding:12px}.prompt-config-grid{grid-template-columns:minmax(0,1fr)}.prompt-code{max-height:360px}.prompt-readonly{font-size:10px}}

@@ -20,6 +20,25 @@
       <div><p class="eyebrow">DESARROLLO CON RUST</p><h1>Tu asistente de IA local</h1><p>Conversa con Qwen3 mediante un servidor Rust conectado a Ollama en tu PC.</p></div>
       <span class="local-badge"><span aria-hidden="true"></span> Procesamiento local</span>
     </section>
+    <details class="panel prompt-panel" id="system-config">
+      <summary><span>Prompt del sistema y parámetros de Qwen3</span><span class="prompt-readonly">Solo lectura</span></summary>
+      <div class="prompt-panel-content">
+        <p class="muted">Estas instrucciones se obtienen directamente del backend Rust y se incluyen en cada solicitud. No se envían tus conversaciones a esta sección.</p>
+        <div class="prompt-config-grid">
+          <section aria-labelledby="system-prompt-title">
+            <div class="prompt-block-head"><h2 id="system-prompt-title">System prompt</h2><button id="copy-system-prompt" type="button" class="secondary" disabled>Copiar prompt</button></div>
+            <pre id="system-prompt" class="prompt-code">Cargando configuración…</pre>
+          </section>
+          <section aria-labelledby="model-options-title">
+            <div class="prompt-block-head"><h2 id="model-options-title">Parámetros de generación</h2></div>
+            <pre id="model-options" class="prompt-code">Cargando configuración…</pre>
+            <p id="user-suffix" class="muted prompt-suffix"></p>
+          </section>
+        </div>
+        <p id="config-feedback" class="muted" role="status"></p>
+        <button id="retry-config" type="button" class="secondary" hidden>Volver a cargar</button>
+      </div>
+    </details>
     <div class="layout">
       <aside class="sidebar">
         <section class="panel connection" aria-labelledby="connection-title">
