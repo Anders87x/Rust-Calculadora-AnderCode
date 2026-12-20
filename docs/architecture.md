@@ -9,7 +9,8 @@ Este proyecto es una colección de ejemplos educativos que comparte un mismo rep
 - `src/pokemon/`: cliente asíncrono compartido, modelos, reglas del catálogo y errores de dominio independientes de Axum y egui.
 - `src/bin/andercode_web.rs`: punto de entrada de `andercode_web`.
 - `src/calculator.rs`: motor y pruebas unitarias independientes de Axum y egui. Lo usan ambas aplicaciones.
-- `src/lib.rs`: declara los módulos y habilita las aplicaciones mediante las características opcionales `desktop` y `web`; ambas activan la característica común `pokeapi`.
+- `src/lib.rs`: declara los módulos y habilita las aplicaciones mediante las características opcionales `desktop` y `web`; ambas activan las características comunes `pokeapi` y `game`.
+- `src/game/`: definición del escenario compartida y motor Rust independiente de la interfaz gráfica.
 
 ## Servidor web
 
@@ -29,6 +30,11 @@ flowchart TD
     App --> Docs[Swagger UI / OpenAPI]
     Desktop[Aplicación de escritorio] --> Menu[Menú principal egui]
     Menu --> CalcCore
+    Menu --> ChispaNative[Chispa egui]
+    ChispaNative --> GameEngine[Motor Rust]
+    GameEngine --> GameLevel[Nivel JSON incorporado]
+    App --> GameAPI[API nivel Chispa]
+    GameAPI --> GameLevel
     Menu --> NativePoke[Vista Pokédex egui]
     NativePoke --> Worker[Runtime Tokio y canal de resultados]
     Worker --> PokeService
@@ -67,15 +73,17 @@ El escritorio reutiliza el mismo servicio de forma directa, sin una API local. `
 
 ## Ventana principal nativa
 
-`src/desktop/app.rs` implementa un único `eframe::App` con un estado de navegación (`Screen`). Las vistas `CalculatorView` y `PokemonView` permanecen en memoria, por lo que regresar al inicio no reinicia el historial o los filtros. La paleta de colores y el marco de tarjetas están en `theme.rs`.
+`src/desktop/app.rs` implementa un único `eframe::App` con un estado de navegación (`Screen`). Las vistas `CalculatorView`, `PokemonView` y `GameView` permanecen en memoria, por lo que regresar al inicio no reinicia el historial, los filtros o la partida. Chispa se pausa al salir de su pantalla. La paleta de colores y el marco de tarjetas están en `theme.rs`.
 
 El catálogo nativo calcula las columnas y filas a partir del espacio disponible, con hasta 12 tarjetas por página. Cada tarjeta tiene un rectángulo reservado y pinta su contenido dentro de él, evitando que la imagen o el texto amplíen la columna. La ficha y el catálogo admiten desplazamiento vertical. Las pruebas de layout headless verifican que las tarjetas caben en distintos tamaños de panel.
 
 Cada ejemplo tiene una función de presentación propia. Para registrar un nuevo ejemplo de escritorio, añade su vista y estado, una variante en `Screen` y su acceso desde la navegación y las tarjetas del inicio. Las pruebas headless ejecutan los layouts de egui con datos locales, sin realizar consultas de Internet. Las pruebas del cliente PokéAPI levantan una API HTTP simulada en las pruebas web.
 
-## Juego web: Chispa
+## Chispa: juego web y de escritorio
 
-`src/web/modules/juego/mod.rs` registra HTML, CSS, JS y la API `GET /api/juego/nivel`, cuya respuesta usa modelos Rust con Serde y ToSchema. La geometría y entidades originales están en `web/juego/level.json`, incorporado al binario mediante `include_str!`. La validación del mapa se comprueba con una prueba Rust. El cliente Canvas ejecuta la simulación con paso fijo de 1/120 s, separada del renderizado; usa eventos de teclado y puntero, interrumpe la partida cuando la pestaña pierde foco y no consulta al servidor en cada fotograma. Las pruebas de física se ejecutan con `node --test tests/juego.test.cjs`. Las puntuaciones solo se guardan localmente en el navegador; no hay clasificación compartida ni cambios a SQLite.
+`src/web/modules/juego/mod.rs` registra HTML, CSS, JS y la API `GET /api/juego/nivel`, cuya respuesta usa los modelos compartidos de `src/game/mod.rs` con Serde y ToSchema. La geometría y entidades originales están en `web/juego/level.json`, incorporado al binario mediante `include_str!`. La validación del mapa se comprueba con una prueba Rust. El cliente Canvas ejecuta la simulación con paso fijo de 1/120 s, separada del renderizado; usa eventos de teclado y puntero, interrumpe la partida cuando la pestaña pierde foco y no consulta al servidor en cada fotograma. Las pruebas de física se ejecutan con `node --test tests/juego.test.cjs`. Las puntuaciones web se guardan localmente en el navegador; no hay clasificación compartida ni cambios a SQLite.
+
+En escritorio, `src/game/engine.rs` implementa la simulación Rust con las mismas constantes, geometría y reglas. El núcleo no depende de egui ni de Axum. `src/desktop/game_view.rs` administra entrada, reloj, pausa, HUD y navegación; `game_art.rs` dibuja el escenario mediante Painter, ajustado a la ventana sin distorsión. Los récords nativos son por modo y por sesión. Las pruebas Rust verifican incluso las mismas secuencias de saltos que completan el juego Canvas; la característica `game` permite probar el motor aislado.
 
 ## Logs y diagnóstico
 

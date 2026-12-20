@@ -2,7 +2,7 @@
 
 use eframe::egui::{self, Align, Layout, RichText, Stroke};
 
-use super::{calculator_view::CalculatorView, pokemon_view::PokemonView, theme::*};
+use super::{calculator_view::CalculatorView, game_view::GameView, pokemon_view::PokemonView, theme::*};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Screen {
@@ -10,6 +10,7 @@ enum Screen {
     Home,
     Calculator,
     Pokemon,
+    Game,
 }
 
 #[derive(Default)]
@@ -17,6 +18,7 @@ struct DesktopApp {
     screen: Screen,
     calculator: CalculatorView,
     pokemon: PokemonView,
+    game: GameView,
 }
 
 pub fn run() -> eframe::Result {
@@ -42,6 +44,7 @@ pub fn run() -> eframe::Result {
 impl DesktopApp {
     fn navigate(&mut self, screen: Screen) {
         if self.screen != screen {
+            if self.screen == Screen::Game { self.game.pause_for_navigation(); }
             log::info!("Navegación: {:?} -> {:?}", self.screen, screen);
             self.screen = screen;
         }
@@ -58,6 +61,7 @@ impl DesktopApp {
                         (Screen::Home, "Inicio"),
                         (Screen::Calculator, "Calculadora"),
                         (Screen::Pokemon, "Pokédex"),
+                        (Screen::Game, "Chispa"),
                     ] {
                         let selected = self.screen == screen;
                         let fill = if selected { SURFACE } else { PANEL };
@@ -78,6 +82,7 @@ impl DesktopApp {
             Screen::Home => self.show_home(ctx),
             Screen::Calculator => self.calculator.show(ctx),
             Screen::Pokemon => self.pokemon.show(ctx),
+            Screen::Game => self.game.show(ctx),
         }
     }
 
@@ -91,32 +96,41 @@ impl DesktopApp {
                     ui.label(RichText::new("Bienvenido a AnderCode").size(32.0).strong());
                     ui.label(RichText::new("Elige un ejemplo para explorar el desarrollo nativo con Rust.").size(15.0).color(MUTED));
                     ui.add_space(28.0);
-                    ui.columns(2, |columns| {
-                        if module_card(
-                            &mut columns[0], "Calculadora", "12 × 7 = 84",
-                            "Realiza operaciones, usa el teclado y consulta el historial de la sesión.",
-                            "Abrir calculadora", false,
-                        ) {
-                            self.navigate(Screen::Calculator);
-                        }
-                        if module_card(
-                            &mut columns[1], "Pokédex", "150 Pokémon",
-                            "Explora el catálogo, filtra por tipo y consulta estadísticas y habilidades desde PokéAPI.",
-                            "Abrir Pokédex", true,
-                        ) {
-                            self.navigate(Screen::Pokemon);
-                        }
-                    });
+                    // A tres columnas en ventanas amplias, dos más estrechas.
+                    let modules = [
+                        (Screen::Calculator, "Calculadora", "12 × 7 = 84",
+                         "Realiza operaciones, usa el teclado y consulta el historial de la sesión.",
+                         "Abrir calculadora", false),
+                        (Screen::Pokemon, "Pokédex", "150 Pokémon",
+                         "Explora el catálogo, filtra por tipo y consulta estadísticas y habilidades.",
+                         "Abrir Pokédex", true),
+                        (Screen::Game, "Chispa", "Ruta del Cobre",
+                         "Salta, recoge cristales y llega a la baliza en dos modos de juego.",
+                         "Jugar a Chispa", false),
+                    ];
+                    let column_count = if ui.available_width() >= 925.0 { 3 } else { 2 };
+                    let mut destination = None;
+                    for group in modules.chunks(column_count) {
+                        ui.columns(group.len(), |columns| {
+                            for (column, &(screen, title, highlight, description, action, online)) in columns.iter_mut().zip(group) {
+                                if module_card(column, title, highlight, description, action, online) {
+                                    destination = Some(screen);
+                                }
+                            }
+                        });
+                        ui.add_space(10.0);
+                    }
+                    if let Some(screen) = destination { self.navigate(screen); }
                     ui.add_space(22.0);
                     ui.separator();
-                    ui.label(RichText::new("La calculadora funciona sin Internet. La Pokédex consulta datos e imágenes en línea.").color(MUTED).size(12.0));
+                    ui.label(RichText::new("Calculadora y Chispa funcionan sin Internet. La Pokédex consulta datos e imágenes en línea.").color(MUTED).size(12.0));
                 });
             });
     }
 }
 
 fn module_card(ui: &mut egui::Ui, title: &str, highlight: &str, description: &str, action: &str, online: bool) -> bool {
-    let width = (ui.available_width() - 24.0).max(100.0);
+    let width = (ui.available_width() - 26.0).max(1.0);
     card().show(ui, |ui| {
         ui.set_width(width);
         ui.label(RichText::new(if online { "API externa" } else { "Sin conexión" }).size(12.0).color(MUTED));
@@ -145,7 +159,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn renders_home_and_calculator_headlessly() {
+    fn renders_home_calculator_and_game_headlessly() {
         let ctx = egui::Context::default();
         let mut app = DesktopApp::default();
         assert_eq!(app.screen, Screen::Home);
@@ -154,7 +168,13 @@ mod tests {
         let _ = ctx.run(egui::RawInput::default(), |ctx| app.render(ctx));
         app.screen = Screen::Home;
         let _ = ctx.run(egui::RawInput::default(), |ctx| app.render(ctx));
-        // No se consulta PokéAPI al abrir el menú o la calculadora.
+        assert!(app.game.is_not_started());
+        app.navigate(Screen::Game);
+        let _ = ctx.run(egui::RawInput::default(), |ctx| app.render(ctx));
+        assert!(!app.game.is_not_started());
+        app.navigate(Screen::Home);
+        let _ = ctx.run(egui::RawInput::default(), |ctx| app.render(ctx));
+        // No se consulta PokéAPI al abrir el menú, calculadora o juego.
         assert!(app.pokemon.is_not_started());
     }
 }

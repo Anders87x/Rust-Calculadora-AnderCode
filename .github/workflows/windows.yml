@@ -24,6 +24,8 @@ jobs:
         run: node --test tests/juego.test.cjs tests/portal.test.cjs
       - name: Pruebas del motor sin dependencias opcionales
         run: cargo +stable test --no-default-features
+      - name: Pruebas del motor nativo de Chispa sin GUI
+        run: cargo +stable test --no-default-features --features game
       - name: Pruebas unitarias de escritorio
         run: cargo +stable test
       - name: Compilar ejecutable optimizado

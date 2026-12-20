@@ -8,6 +8,9 @@ pub mod logging;
 #[cfg(feature = "pokeapi")]
 mod pokemon;
 
+#[cfg(feature = "game")]
+mod game;
+
 #[cfg(feature = "desktop")]
 pub mod desktop;
 

@@ -1,6 +1,6 @@
 # AnderCode — Rust 🦀
 
-Aplicaciones sobre el proyecto original `hola_rust`: una suite de escritorio con egui/eframe y un portal con Axum/Tokio. Ambas interfaces reutilizan el motor de cálculo y el cliente de PokéAPI en Rust. El portal incluye además un Kanban con SQLite y un juego de plataformas original. La aplicación de escritorio no requiere tecnologías web.
+Aplicaciones sobre el proyecto original `hola_rust`: una suite de escritorio con egui/eframe y un portal con Axum/Tokio. Ambas interfaces reutilizan el motor de cálculo, el cliente de PokéAPI y el escenario de Chispa. El portal incluye además un Kanban con SQLite. La aplicación de escritorio no requiere tecnologías web.
 
 ## Portal principal de AnderCode
 
@@ -16,7 +16,7 @@ Abre [http://127.0.0.1:3000](http://127.0.0.1:3000).
 
 ## Aplicación de escritorio
 
-Al abrir `hola_rust.exe` (o ejecutar `cargo run`), el menú principal permite acceder a **Calculadora** y **Pokédex**. Las dos pantallas comparten una única ventana nativa. El menú superior permite cambiar de aplicación sin perder el historial de la calculadora ni los filtros del catálogo.
+Al abrir `hola_rust.exe` (o ejecutar `cargo run`), el menú principal permite acceder a **Calculadora**, **Pokédex** y **Chispa**. Las tres pantallas comparten una única ventana nativa. El menú superior permite cambiar de aplicación sin perder el historial de la calculadora, los filtros del catálogo o la partida de Chispa (que se pausa automáticamente).
 
 ### Calculadora
 
@@ -37,6 +37,23 @@ El cálculo utiliza `f64` con redondeo de presentación. No es una calculadora f
 - Consultas HTTPS directas a PokéAPI desde Rust, sin iniciar `andercode_web` ni instalar un navegador.
 - Las consultas se ejecutan en un runtime Tokio de dos hilos, iniciado al entrar por primera vez a Pokédex. La ventana permanece interactiva al esperar respuestas; hay estados de carga, error y reintento.
 - Las imágenes se cargan de forma asíncrona con egui_extras. Las miniaturas y fichas se cachean durante la sesión. Las imágenes muestran su estado de carga, y si fallan o superan 20 segundos de espera se muestra «Sin imagen». Usa Recargar en el catálogo o Recargar imagen en la ficha para reintentarlas. Se necesita Internet para los datos e imágenes que todavía no se hayan consultado. La calculadora sigue funcionando sin conexión.
+
+### Chispa: Ruta del Cobre de escritorio
+
+Selecciona **Chispa** desde el menú de `hola_rust.exe`. El juego se ejecuta de forma nativa usando Rust y el Painter de egui, sin navegador, servidor web, JavaScript ni conexión a Internet.
+
+- Reutiliza el nivel original incluido en `web/juego/level.json`, con 25 cristales, drones, obstáculos, punto de control y baliza.
+- Modos Exploración y Carrera automática, tres vidas, puntuación y récord por modo durante la sesión.
+- Física a paso fijo de 1/120 s independiente del renderizado. El escenario se adapta al tamaño de la ventana conservando su proporción.
+- Al cambiar de pantalla o perder el foco, se pausa la partida; puedes continuar al regresar.
+- Controles: A/D o flechas izquierda/derecha para mover; Espacio/W/flecha arriba para saltar; P o Escape para pausa; R para reiniciar. También hay botones para jugar, pausar y reiniciar.
+- Los eventos importantes se muestran en los logs de Rust. En esta versión los récords de escritorio se conservan en memoria hasta cerrar la aplicación; los del juego web continúan en localStorage.
+
+Prueba solo el motor y el mapa, sin egui ni servidor web:
+
+```powershell
+cargo test --no-default-features --features game
+```
 
 ## Requisitos en Windows
 
@@ -288,10 +305,15 @@ hola_rust/
 │   │   ├── mod.rs
 │   │   ├── app.rs              # Ventana principal y navegación
 │   │   ├── calculator_view.rs  # Calculadora egui
+│   │   ├── game_view.rs        # Entrada, estado y HUD de Chispa
+│   │   ├── game_art.rs         # Renderizador nativo de Chispa
 │   │   ├── pokemon_view.rs     # Catálogo y ficha egui
 │   │   ├── pokemon_images.rs   # Estado y reintentos de imágenes
 │   │   ├── pokemon_worker.rs   # Consultas fuera del hilo gráfico
 │   │   └── theme.rs            # Paleta común
+│   ├── game/                   # Nivel compartido y simulación nativa
+│   │   ├── mod.rs              # Modelos de nivel y JSON incorporado
+│   │   └── engine.rs           # Física, colisiones y reglas
 │   ├── pokemon/                # Cliente PokéAPI compartido
 │   │   ├── mod.rs
 │   │   ├── models.rs
