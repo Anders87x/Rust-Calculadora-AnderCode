@@ -5,10 +5,11 @@ Este proyecto es una colección de ejemplos educativos que comparte un mismo rep
 ## Aplicaciones y lógica compartida
 
 - `src/main.rs`: punto de entrada del ejecutable de escritorio `hola_rust`.
-- `src/desktop/`: vistas gráficas y manejo de eventos de egui/eframe.
+- `src/desktop/`: ventana principal, navegación entre las vistas gráficas y manejo de eventos de egui/eframe.
+- `src/pokemon/`: cliente asíncrono compartido, modelos, reglas del catálogo y errores de dominio independientes de Axum y egui.
 - `src/bin/andercode_web.rs`: punto de entrada de `andercode_web`.
 - `src/calculator.rs`: motor y pruebas unitarias independientes de Axum y egui. Lo usan ambas aplicaciones.
-- `src/lib.rs`: declara los módulos y habilita las aplicaciones mediante las características opcionales `desktop` y `web`.
+- `src/lib.rs`: declara los módulos y habilita las aplicaciones mediante las características opcionales `desktop` y `web`; ambas activan la característica común `pokeapi`.
 
 ## Servidor web
 
@@ -26,7 +27,11 @@ flowchart TD
     Pokemon --> PokeService[Servicio y caché]
     PokeService --> External[PokéAPI vía reqwest]
     App --> Docs[Swagger UI / OpenAPI]
-    Desktop[Aplicación de escritorio] --> CalcCore
+    Desktop[Aplicación de escritorio] --> Menu[Menú principal egui]
+    Menu --> CalcCore
+    Menu --> NativePoke[Vista Pokédex egui]
+    NativePoke --> Worker[Runtime Tokio y canal de resultados]
+    Worker --> PokeService
 ```
 
 - `config.rs`: dirección de escucha y ubicación de SQLite, configurables sin cambiar el código.
@@ -52,7 +57,15 @@ La dirección de llamadas es controlador → servicio → repositorio. El servic
 
 ## Ejemplo con API externa: Pokédex
 
-`src/web/modules/pokemon/` usa controlador, modelos y servicio. No necesita repositorio SQL: el servicio utiliza un cliente HTTP asíncrono reutilizable y una caché por recurso en memoria. El listado limita los identificadores a 1–150, y los tipos se consultan bajo demanda sin realizar 150 llamadas de detalle. Los endpoints y recursos estáticos se registran en el router del módulo y la documentación OpenAPI se agrega al servidor. Las pruebas levantan una API HTTP simulada con Axum.
+`src/pokemon/` contiene el servicio, modelos y errores independientes de HTTP entrante. El cliente HTTPS (`reqwest`) utiliza una caché por recurso en memoria. El listado limita identificadores a 1–150 y obtiene los tipos bajo demanda sin realizar 150 llamadas de detalle. El adaptador `src/web/modules/pokemon/controller.rs` convierte los errores de dominio a respuestas HTTP y documenta las rutas en Swagger. Los modelos derivan OpenAPI sólo con la característica `web`.
+
+El escritorio reutiliza el mismo servicio de forma directa, sin una API local. `pokemon_worker.rs` crea el runtime Tokio al acceder a la Pokédex, ejecuta peticiones en segundo plano y comunica resultados al hilo gráfico mediante canales. Al cambiar el tipo o cerrar una ficha se descarta la consulta anterior. Egui recibe una solicitud de repintado al terminar cada petición. Las miniaturas de 96×96 usan sprites y el detalle muestra arte oficial, ambos cargados con egui_extras.
+
+## Ventana principal nativa
+
+`src/desktop/app.rs` implementa un único `eframe::App` con un estado de navegación (`Screen`). Las vistas `CalculatorView` y `PokemonView` permanecen en memoria, por lo que regresar al inicio no reinicia el historial o los filtros. La paleta de colores y el marco de tarjetas están en `theme.rs`.
+
+Cada ejemplo tiene una función de presentación propia. Para registrar un nuevo ejemplo de escritorio, añade su vista y estado, una variante en `Screen` y su acceso desde la navegación y las tarjetas del inicio. Las pruebas headless ejecutan los layouts de egui con datos locales, sin realizar consultas de Internet. Las pruebas del cliente PokéAPI levantan una API HTTP simulada en las pruebas web.
 
 ## Añadir un ejemplo
 

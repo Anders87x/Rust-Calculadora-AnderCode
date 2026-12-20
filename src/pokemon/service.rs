@@ -10,8 +10,7 @@ use std::{
 use serde::de::DeserializeOwned;
 use tokio::sync::{Mutex, OnceCell};
 
-use crate::web::shared::error::ApiError;
-use super::models::*;
+use super::{error::PokemonError, models::*};
 
 const LIMIT: u16 = 150;
 const BASE_URL: &str = "https://pokeapi.co/api/v2";
@@ -69,7 +68,7 @@ impl PokemonService {
         })))
     }
 
-    async fn fetch<T: DeserializeOwned>(&self, path: &str) -> Result<T, ApiError> {
+    async fn fetch<T: DeserializeOwned>(&self, path: &str) -> Result<T, PokemonError> {
         let result = async {
             self.0.client.get(format!("{}/{}", self.0.base_url, path))
                 .send().await?.error_for_status()?.json::<T>().await
@@ -80,13 +79,13 @@ impl PokemonService {
         })
     }
 
-    pub(super) async fn list(&self, query: ListQuery) -> Result<Vec<PokemonSummary>, ApiError> {
+    pub(crate) async fn list(&self, query: ListQuery) -> Result<Vec<PokemonSummary>, PokemonError> {
         let kind = query.tipo.trim().to_ascii_lowercase();
         if !kind.is_empty() && !TYPES.contains(&kind.as_str()) {
-            return Err(ApiError::invalid("Tipo de Pokémon no válido."));
+            return Err(PokemonError::Invalid("Tipo de Pokémon no válido."));
         }
         if query.q.chars().count() > 80 {
-            return Err(ApiError::invalid("La búsqueda admite hasta 80 caracteres."));
+            return Err(PokemonError::Invalid("La búsqueda admite hasta 80 caracteres."));
         }
 
         let all = self.0.list.get_or_try_init(|| async {
@@ -112,7 +111,7 @@ impl PokemonService {
             let cell = self.0.types.entry(kind.clone()).await;
             Some(cell.get_or_try_init(|| async {
                 let data: PokemonType = self.fetch(&format!("type/{kind}/")).await?;
-                Ok::<_, ApiError>(data.pokemon.into_iter()
+                Ok::<_, PokemonError>(data.pokemon.into_iter()
                     .filter_map(|member| resource_id(&member.pokemon.url))
                     .filter(|id| (1..=LIMIT).contains(id))
                     .collect::<HashSet<_>>())
@@ -124,9 +123,9 @@ impl PokemonService {
             .cloned().collect())
     }
 
-    pub(super) async fn detail(&self, id: u16) -> Result<PokemonDetail, ApiError> {
+    pub(crate) async fn detail(&self, id: u16) -> Result<PokemonDetail, PokemonError> {
         if !(1..=LIMIT).contains(&id) {
-            return Err(ApiError::not_found("Solo se incluyen los Pokémon del 1 al 150."));
+            return Err(PokemonError::NotFound("Solo se incluyen los Pokémon del 1 al 150."));
         }
 
         let cell = self.0.details.entry(id).await;
@@ -152,8 +151,8 @@ impl PokemonService {
     }
 }
 
-fn unavailable() -> ApiError {
-    ApiError::bad_gateway("PokéAPI no está disponible en este momento. Inténtalo de nuevo.")
+fn unavailable() -> PokemonError {
+    PokemonError::Unavailable("PokéAPI no está disponible en este momento. Inténtalo de nuevo.")
 }
 
 fn resource_id(url: &str) -> Option<u16> {
@@ -161,7 +160,7 @@ fn resource_id(url: &str) -> Option<u16> {
     url.trim_end_matches('/').rsplit('/').next()?.parse().ok()
 }
 
-fn matches_query(pokemon: &PokemonSummary, query: &str) -> bool {
+pub(crate) fn matches_query(pokemon: &PokemonSummary, query: &str) -> bool {
     let normalized = query.trim().to_ascii_lowercase();
     if normalized.is_empty() {
         return true;
@@ -177,8 +176,11 @@ fn matches_query(pokemon: &PokemonSummary, query: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(feature = "web")]
     use axum::{Json, Router, routing::get};
+    #[cfg(feature = "web")]
     use serde_json::json;
+    #[cfg(feature = "web")]
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     #[test]
@@ -192,6 +194,7 @@ mod tests {
         assert_eq!(resource_id("invalid"), None);
     }
 
+    #[cfg(feature = "web")]
     #[tokio::test]
     async fn lists_filters_and_caches_without_internet() {
         let requests = Arc::new(AtomicUsize::new(0));
@@ -257,7 +260,7 @@ mod tests {
         // Comprueba además la serialización y las rutas reales sin depender de Internet.
         let http_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let http_address = http_listener.local_addr().unwrap();
-        let router = super::super::router(service.clone());
+        let router = crate::web::pokemon_test_router(service.clone());
         let http_server = tokio::spawn(async move { axum::serve(http_listener, router).await.unwrap() });
         let client = reqwest::Client::new();
         let url = format!("http://{http_address}/api/pokemon");

@@ -1,33 +1,36 @@
 //! DTO públicos y estructuras de entrada de PokéAPI.
 
 use serde::{Deserialize, Serialize};
-use utoipa::ToSchema;
 
-#[derive(Clone, Debug, Serialize, ToSchema)]
-pub(super) struct PokemonSummary {
-    #[schema(example = 25)]
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(feature = "web", derive(utoipa::ToSchema))]
+pub(crate) struct PokemonSummary {
+    #[cfg_attr(feature = "web", schema(example = 25))]
     pub id: u16,
-    #[schema(example = "pikachu")]
+    #[cfg_attr(feature = "web", schema(example = "pikachu"))]
     pub name: String,
     pub image: String,
 }
 
-#[derive(Clone, Debug, Serialize, ToSchema)]
-pub(super) struct PokemonStat {
-    #[schema(example = "speed")]
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(feature = "web", derive(utoipa::ToSchema))]
+pub(crate) struct PokemonStat {
+    #[cfg_attr(feature = "web", schema(example = "speed"))]
     pub name: String,
-    #[schema(example = 90)]
+    #[cfg_attr(feature = "web", schema(example = 90))]
     pub base_stat: u16,
 }
 
-#[derive(Clone, Debug, Serialize, ToSchema)]
-pub(super) struct PokemonAbility {
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(feature = "web", derive(utoipa::ToSchema))]
+pub(crate) struct PokemonAbility {
     pub name: String,
     pub is_hidden: bool,
 }
 
-#[derive(Clone, Debug, Serialize, ToSchema)]
-pub(super) struct PokemonDetail {
+#[derive(Clone, Debug, Serialize)]
+#[cfg_attr(feature = "web", derive(utoipa::ToSchema))]
+pub(crate) struct PokemonDetail {
     pub id: u16,
     pub name: String,
     pub image: String,
@@ -42,7 +45,7 @@ pub(super) struct PokemonDetail {
 }
 
 #[derive(Debug, Deserialize, Default)]
-pub(super) struct ListQuery {
+pub(crate) struct ListQuery {
     #[serde(default)]
     pub q: String,
     #[serde(default)]

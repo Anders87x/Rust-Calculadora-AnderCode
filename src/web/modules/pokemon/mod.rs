@@ -1,12 +1,10 @@
 //! Módulo Pokédex: catálogo y detalle de los primeros 150 Pokémon.
 
 mod controller;
-mod models;
-mod service;
 
 use axum::{Router, http::header, response::Html, routing::get};
 pub(crate) use controller::PokemonApi;
-pub(crate) use service::PokemonService;
+pub(crate) use crate::pokemon::PokemonService;
 
 const HTML: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/web/pokemon/index.html"));
 const CSS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/web/pokemon/styles.css"));

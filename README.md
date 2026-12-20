@@ -1,8 +1,12 @@
 # AnderCode — Rust 🦀
 
-Aplicaciones sobre el proyecto original `hola_rust`: una calculadora de escritorio con egui/eframe y una web de presentación de AnderCode con Axum/Tokio. La calculadora de escritorio y su demo web reutilizan el motor de cálculo en Rust. El portal incluye además un Kanban con SQLite. La aplicación de escritorio no requiere tecnologías web.
+Aplicaciones sobre el proyecto original `hola_rust`: una suite de escritorio con egui/eframe y un portal con Axum/Tokio. Ambas interfaces reutilizan el motor de cálculo y el cliente de PokéAPI en Rust. El portal incluye además un Kanban con SQLite. La aplicación de escritorio no requiere tecnologías web.
 
 ## Aplicación de escritorio
+
+Al abrir `hola_rust.exe` (o ejecutar `cargo run`), el menú principal permite acceder a **Calculadora** y **Pokédex**. Las dos pantallas comparten una única ventana nativa. El menú superior permite cambiar de aplicación sin perder el historial de la calculadora ni los filtros del catálogo.
+
+### Calculadora
 
 - Suma, resta, multiplicación y división.
 - Números decimales, cambio de signo y porcentaje simple (x / 100).
@@ -13,6 +17,14 @@ Aplicaciones sobre el proyecto original `hola_rust`: una calculadora de escritor
 - Ventana de Windows independiente; la compilación release no muestra la consola.
 
 El cálculo utiliza `f64` con redondeo de presentación. No es una calculadora financiera ni científica de precisión arbitraria. El historial no se guarda al cerrar la aplicación.
+
+### Pokédex de escritorio
+
+- Catálogo de los primeros 150 Pokémon, miniaturas de sprites y ficha con ilustración, tipos, medidas, habilidades y estadísticas.
+- Búsqueda por nombre o número, filtro por tipo, ordenamiento y 12 Pokémon por página.
+- Consultas HTTPS directas a PokéAPI desde Rust, sin iniciar `andercode_web` ni instalar un navegador.
+- Las consultas se ejecutan en un runtime Tokio de dos hilos, iniciado al entrar por primera vez a Pokédex. La ventana permanece interactiva al esperar respuestas; hay estados de carga, error y reintento.
+- Las imágenes se cargan de forma asíncrona con egui_extras. Las miniaturas y fichas se cachean durante la sesión. Se necesita Internet para los datos e imágenes que todavía no se hayan consultado. La calculadora sigue funcionando sin conexión.
 
 ## Requisitos en Windows
 
@@ -212,7 +224,16 @@ hola_rust/
 │   │   └── andercode_web.rs    # Entrada del servidor web
 │   ├── desktop/
 │   │   ├── mod.rs
-│   │   └── calculator_view.rs  # Interfaz egui
+│   │   ├── app.rs              # Ventana principal y navegación
+│   │   ├── calculator_view.rs  # Calculadora egui
+│   │   ├── pokemon_view.rs     # Catálogo y ficha egui
+│   │   ├── pokemon_worker.rs   # Consultas fuera del hilo gráfico
+│   │   └── theme.rs            # Paleta común
+│   ├── pokemon/                # Cliente PokéAPI compartido
+│   │   ├── mod.rs
+│   │   ├── models.rs
+│   │   ├── service.rs          # HTTP asíncrono, reglas y caché
+│   │   └── error.rs            # Errores sin dependencia de Axum
 │   └── web/
 │       ├── mod.rs               # Arranque del servidor
 │       ├── config.rs            # Configuración y variables de entorno
@@ -226,11 +247,9 @@ hola_rust/
 │           ├── mod.rs
 │           ├── portal.rs
 │           ├── calculator.rs    # API de la calculadora
-│           ├── pokemon/       # Consumo de API externa y caché
+│           ├── pokemon/        # Adaptador HTTP del cliente compartido
 │           │   ├── mod.rs
-│           │   ├── controller.rs
-│           │   ├── models.rs
-│           │   └── service.rs
+│           │   └── controller.rs
 │           └── kanban/
 │               ├── mod.rs       # Registro y composición del módulo
 │               ├── controller.rs
@@ -245,7 +264,7 @@ hola_rust/
 └── data/                       # SQLite local (ignorado por Git)
 ```
 
-El flujo de una petición Kanban es: Router → Controller → Service → Repository → SQLite. Los resultados vuelven como JSON. La lógica matemática permanece en `src/calculator.rs`, compartida entre el escritorio y la web.
+El flujo de una petición Kanban es: Router → Controller → Service → Repository → SQLite. Los resultados vuelven como JSON. La lógica matemática permanece en `src/calculator.rs`. El cliente de PokéAPI está en `src/pokemon/`: ambos se reutilizan entre escritorio y web, aunque cada proceso mantiene su propia caché.
 
 Los módulos conservan las URL existentes, comandos de ejecución, ejecutables, variables de entorno y el esquema de datos. No necesitas recrear `data/kanban.sqlite3`.
 
@@ -259,6 +278,6 @@ cargo test
 cargo test --no-default-features --features web
 ```
 
-La primera orden prueba el motor compartido sin dependencias gráficas o web. Las otras prueban la aplicación de escritorio y el servidor, respectivamente. GitHub Actions también compila ambos ejecutables y verifica las rutas HTTP, Swagger, las operaciones CRUD y la persistencia tras reiniciar el servidor.
+La primera orden prueba el motor de cálculo sin dependencias opcionales. Las otras prueban la aplicación de escritorio (navegación y vistas headless, filtros y paginación) y el servidor (incluido el cliente PokéAPI con respuestas simuladas), respectivamente. GitHub Actions también compila ambos ejecutables y verifica las rutas HTTP, Swagger, las operaciones CRUD y la persistencia tras reiniciar el servidor.
 
 Proyecto educativo de **AnderCode**.

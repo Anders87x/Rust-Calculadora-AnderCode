@@ -4,7 +4,17 @@ use axum::{Json, Router, extract::{Path, Query, State}, routing::get};
 use utoipa::OpenApi;
 
 use crate::web::shared::error::{ApiError, ErrorBody};
-use super::{models::{ListQuery, PokemonAbility, PokemonDetail, PokemonStat, PokemonSummary}, service::PokemonService};
+use crate::pokemon::{ListQuery, PokemonAbility, PokemonDetail, PokemonError, PokemonService, PokemonStat, PokemonSummary};
+
+impl From<PokemonError> for ApiError {
+    fn from(error: PokemonError) -> Self {
+        match error {
+            PokemonError::Invalid(message) => Self::invalid(message),
+            PokemonError::NotFound(message) => Self::not_found(message),
+            PokemonError::Unavailable(message) => Self::bad_gateway(message),
+        }
+    }
+}
 
 /// Listar los Pokémon del #001 al #150; permite combinar búsqueda y tipo.
 #[utoipa::path(
@@ -20,7 +30,7 @@ use super::{models::{ListQuery, PokemonAbility, PokemonDetail, PokemonStat, Poke
     )
 )]
 async fn list(State(service): State<PokemonService>, Query(query): Query<ListQuery>) -> Result<Json<Vec<PokemonSummary>>, ApiError> {
-    service.list(query).await.map(Json)
+    service.list(query).await.map(Json).map_err(ApiError::from)
 }
 
 /// Obtener la ficha de un Pokémon, con tipos, medidas, habilidades y estadísticas.
@@ -35,7 +45,7 @@ async fn list(State(service): State<PokemonService>, Query(query): Query<ListQue
     )
 )]
 async fn detail(State(service): State<PokemonService>, Path(id): Path<u16>) -> Result<Json<PokemonDetail>, ApiError> {
-    service.detail(id).await.map(Json)
+    service.detail(id).await.map(Json).map_err(ApiError::from)
 }
 
 #[derive(OpenApi)]

@@ -6,6 +6,9 @@ mod docs;
 mod modules;
 mod shared;
 
+#[cfg(test)]
+pub(crate) use modules::pokemon::router as pokemon_test_router;
+
 use config::Config;
 use shared::database::Database;
 

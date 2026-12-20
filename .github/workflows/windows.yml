@@ -1,4 +1,4 @@
-name: Calculadora Windows
+name: AnderCode Rust Windows
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
         run: rustup update stable
       - name: Pruebas del motor sin dependencias opcionales
         run: cargo +stable test --no-default-features
-      - name: Pruebas unitarias
+      - name: Pruebas unitarias de escritorio
         run: cargo +stable test
       - name: Compilar ejecutable optimizado
         run: cargo +stable build --release

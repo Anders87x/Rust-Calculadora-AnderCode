@@ -1,5 +1,9 @@
-//! Aplicaciones de escritorio con egui/eframe.
+//! Aplicación nativa de escritorio y sus pantallas.
 
+mod app;
 mod calculator_view;
+mod pokemon_view;
+mod pokemon_worker;
+mod theme;
 
-pub use calculator_view::run;
+pub use app::run;

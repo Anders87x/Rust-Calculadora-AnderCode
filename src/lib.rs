@@ -2,6 +2,9 @@
 
 pub mod calculator;
 
+#[cfg(feature = "pokeapi")]
+mod pokemon;
+
 #[cfg(feature = "desktop")]
 pub mod desktop;
 

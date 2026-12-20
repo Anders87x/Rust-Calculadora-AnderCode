@@ -1,45 +1,16 @@
 //! Interfaz de la calculadora de escritorio.
 
 use crate::calculator::Calculator;
-use eframe::egui::{self, Align, Color32, Layout, RichText, Stroke};
+use eframe::egui::{self, Align, Layout, RichText, Stroke};
 
-const BG: Color32 = Color32::from_rgb(16, 23, 32);
-const PANEL: Color32 = Color32::from_rgb(23, 32, 44);
-const SURFACE: Color32 = Color32::from_rgb(32, 43, 56);
-const BORDER: Color32 = Color32::from_rgb(49, 64, 81);
-const TEXT: Color32 = Color32::from_rgb(237, 242, 247);
-const MUTED: Color32 = Color32::from_rgb(152, 169, 186);
-const ACCENT: Color32 = Color32::from_rgb(241, 148, 82);
-const DANGER: Color32 = Color32::from_rgb(248, 125, 125);
-
-pub fn run() -> eframe::Result {
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_inner_size([660.0, 550.0])
-            .with_min_inner_size([660.0, 550.0]),
-        centered: true,
-        ..Default::default()
-    };
-
-    eframe::run_native(
-        "AnderCode | Calculadora",
-        options,
-        Box::new(|cc| {
-            let mut visuals = egui::Visuals::dark();
-            visuals.panel_fill = BG;
-            visuals.override_text_color = Some(TEXT);
-            cc.egui_ctx.set_visuals(visuals);
-            Ok(Box::new(CalculatorApp::default()))
-        }),
-    )
-}
+use super::theme::{ACCENT, BG, BORDER, DANGER, MUTED, PANEL, SURFACE, TEXT};
 
 #[derive(Default)]
-struct CalculatorApp {
+pub(super) struct CalculatorView {
     calculator: Calculator,
 }
 
-impl CalculatorApp {
+impl CalculatorView {
     // Los eventos de teclado reutilizan exactamente la lógica de los botones.
     fn handle_keyboard(&mut self, ctx: &egui::Context) -> bool {
         // egui puede realizar más de una pasada de layout en un mismo frame.
@@ -243,8 +214,8 @@ impl CalculatorApp {
     }
 }
 
-impl eframe::App for CalculatorApp {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+impl CalculatorView {
+    pub(super) fn show(&mut self, ctx: &egui::Context) {
         let keyboard_handled = self.handle_keyboard(ctx);
 
         egui::SidePanel::right("history")
@@ -260,6 +231,7 @@ impl eframe::App for CalculatorApp {
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(BG).inner_margin(17i8))
             .show(ctx, |ui| {
+                egui::ScrollArea::vertical().id_salt("calculator_content").auto_shrink([false, false]).show(ui, |ui| {
                 ui.label(RichText::new("AnderCode").size(13.0).strong().color(ACCENT));
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("Calculadora").size(25.0).strong());
@@ -285,6 +257,7 @@ impl eframe::App for CalculatorApp {
                         .size(11.0)
                         .color(MUTED),
                 );
+                });
             });
     }
 }
