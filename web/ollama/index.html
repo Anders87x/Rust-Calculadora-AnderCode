@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111720">
+  <meta name="description" content="Comunícate con Qwen3 a través de Rust y Ollama desde tu equipo local.">
+  <title>IA local con Ollama | AnderCode</title>
+  <link rel="stylesheet" href="/ollama.css">
+  <script src="/ollama.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#prompt">Ir al chat</a>
+  <header class="header">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">&lt;/&gt;</span><span>Ander<span>Code</span></span></a>
+    <nav aria-label="Navegación principal"><a href="/">Portal</a><a href="/laboratorio">Laboratorio Rust</a><a href="/swagger-ui/">API REST</a></nav>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div><p class="eyebrow">DESARROLLO CON RUST</p><h1>Tu asistente de IA local</h1><p>Conversa con Qwen3 mediante un servidor Rust conectado a Ollama en tu PC.</p></div>
+      <span class="local-badge"><span aria-hidden="true"></span> Procesamiento local</span>
+    </section>
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="panel connection" aria-labelledby="connection-title">
+          <h2 id="connection-title">Conexión</h2>
+          <div class="connection-state"><span id="status-dot" class="dot" aria-hidden="true"></span><strong id="connection-status" role="status">Comprobando…</strong></div>
+          <p id="connection-detail" class="muted">Buscando el servidor Ollama local.</p>
+          <dl class="details">
+            <div><dt>Modelo</dt><dd><code>qwen3:4b</code></dd></div>
+            <div><dt>Servidor</dt><dd><code>127.0.0.1:11434</code></dd></div>
+            <div><dt>Modo</dt><dd>Chat</dd></div>
+          </dl>
+          <button type="button" id="check" class="secondary wide">Comprobar conexión</button>
+        </section>
+        <section class="panel guide">
+          <h2>Cómo funciona</h2>
+          <ol class="steps"><li><strong>Navegador</strong><span>Escribes tu mensaje.</span></li><li><strong>Rust + Axum</strong><span>Envía el historial a Ollama.</span></li><li><strong>Ollama / Qwen3</strong><span>Genera la respuesta en tu equipo.</span></li></ol>
+          <p class="muted">Si falta el modelo, usa la terminal:</p>
+          <code class="command">ollama pull qwen3:4b</code>
+          <a class="doc-link" href="https://docs.ollama.com/api/chat" target="_blank" rel="noopener noreferrer">Documentación de Ollama ↗</a>
+        </section>
+      </aside>
+      <section class="panel chat" aria-labelledby="chat-title">
+        <div class="chat-head">
+          <div class="chat-identity"><div class="ai-mark" aria-hidden="true"><span>Q</span></div><div><h2 id="chat-title">Qwen3</h2><p class="muted">qwen3:4b · Ollama local</p></div></div>
+          <button id="new-chat" class="secondary" type="button">+ Nuevo chat</button>
+        </div>
+        <div id="chat-scroll" class="chat-scroll">
+          <div id="empty" class="empty">
+            <div class="empty-mark" aria-hidden="true">Q</div>
+            <h2>¿Qué quieres aprender hoy?</h2>
+            <p>Escribe tu primera pregunta. Puedes continuar la conversación sin salir de esta página.</p>
+            <div class="suggestions">
+              <button type="button" class="suggestion" data-prompt="Explícame qué es Rust en palabras sencillas."><strong>Aprender Rust</strong><span>¿Qué es Rust?</span></button>
+              <button type="button" class="suggestion" data-prompt="Dame un ejemplo de un bucle for en Rust y explícalo paso a paso."><strong>Programar</strong><span>Un bucle for en Rust</span></button>
+              <button type="button" class="suggestion" data-prompt="Dame tres ideas de proyectos iniciales con Rust."><strong>Crear proyectos</strong><span>Ideas para practicar</span></button>
+            </div>
+          </div>
+          <div id="messages" class="messages" role="log" aria-label="Conversación" aria-live="polite"></div>
+          <div id="waiting" class="waiting" role="status" hidden><span class="loader" aria-hidden="true"></span> Qwen3 está generando una respuesta…</div>
+        </div>
+        <div class="composer-wrap">
+          <div id="error" class="error" role="alert" hidden></div>
+          <form id="chat-form">
+            <label for="prompt" class="sr-only">Mensaje para Qwen3</label>
+            <textarea id="prompt" rows="3" placeholder="Pregunta a Qwen3…" autocomplete="off"></textarea>
+            <div class="composer-actions"><span id="char-count" class="muted">0 / 4096 bytes</span><button id="send" class="primary" type="submit" disabled>Enviar <span aria-hidden="true">→</span></button></div>
+          </form>
+          <p id="feedback" class="feedback muted" role="status"></p>
+          <p class="privacy">Enter para enviar · Shift + Enter para otra línea. El chat utiliza los últimos mensajes como contexto; no se guarda en SQLite. Las respuestas de IA pueden contener errores.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer><span>AnderCode · Rust + Ollama</span><a href="/">Volver al portal</a></footer>
+</body>
+</html>

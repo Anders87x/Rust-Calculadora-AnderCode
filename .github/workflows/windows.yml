@@ -20,14 +20,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Pruebas del juego, portal y laboratorio
-        run: node --test tests/juego.test.cjs tests/portal.test.cjs tests/laboratorio.test.cjs
+      - name: Pruebas del juego, portal, laboratorio y Ollama
+        run: node --test tests/juego.test.cjs tests/portal.test.cjs tests/laboratorio.test.cjs tests/ollama.test.cjs
       - name: Compilar y ejecutar los 39 ejemplos de Rust
         run: node tests/check-rust-examples.cjs
       - name: Pruebas del motor sin dependencias opcionales
         run: cargo +stable test --no-default-features
       - name: Pruebas del motor nativo de Chispa sin GUI
         run: cargo +stable test --no-default-features --features game
+      - name: Pruebas unitarias de la web
+        run: cargo +stable test --no-default-features --features web
       - name: Pruebas unitarias de escritorio
         run: cargo +stable test
       - name: Compilar ejecutable optimizado
@@ -40,8 +42,6 @@ jobs:
             target/release/hola_rust.exe
             Cargo.lock
           if-no-files-found: error
-      - name: Pruebas unitarias de la web
-        run: cargo +stable test --no-default-features --features web
       - name: Compilar servidor web
         run: cargo +stable build --release --no-default-features --features web --bin andercode_web
       - name: Verificar rutas y API HTTP
@@ -65,7 +65,7 @@ jobs:
             foreach ($asset in @("styles.css", "app.js")) {
               if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso no disponible" }
             }
-            foreach ($section in @("calculadora", "kanban", "pokedex", "chispa", "escritorio", "api", "laboratorio")) {
+            foreach ($section in @("calculadora", "kanban", "pokedex", "chispa", "escritorio", "api", "laboratorio", "ollama")) {
               if ($page.Content -notmatch ('id="' + $section + '"')) { throw "Falta sección del portal: $section" }
             }
             $rustLogo = Invoke-WebRequest "http://127.0.0.1:38080/portal/rust-logo.svg"
@@ -95,6 +95,14 @@ jobs:
             # El proveedor remoto se simula en cargo test; esta solicitud inválida no usa la red.
             $invalidLab = Invoke-WebRequest "http://127.0.0.1:38080/api/laboratorio/ejecutar" -Method Post -ContentType "application/json" -Body '{"code":""}' -SkipHttpErrorCheck
             if ($invalidLab.StatusCode -ne 400) { throw "Validación del laboratorio incorrecta" }
+            $ollamaPage = Invoke-WebRequest "http://127.0.0.1:38080/ollama"
+            if ($ollamaPage.StatusCode -ne 200 -or $ollamaPage.Content -notmatch "qwen3:4b" -or $page.Content -notmatch 'href="/ollama"') { throw "Chat Ollama incorrecto" }
+            foreach ($asset in @("ollama.css", "ollama.js")) {
+              if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso Ollama no disponible" }
+            }
+            # El modelo se simula en las pruebas Rust. No requiere Ollama instalado en el runner.
+            $invalidChat = Invoke-WebRequest "http://127.0.0.1:38080/api/ollama/chat" -Method Post -ContentType "application/json" -Body '{"messages":[]}' -SkipHttpErrorCheck
+            if ($invalidChat.StatusCode -ne 400) { throw "Validación del chat incorrecta" }
             $gamePage = Invoke-WebRequest "http://127.0.0.1:38080/juego"
             if ($gamePage.StatusCode -ne 200 -or $gamePage.Content -notmatch "Chispa") { throw "Juego incorrecto" }
             foreach ($asset in @("juego.css", "juego.js")) {
@@ -118,6 +126,7 @@ jobs:
             if (-not $spec.paths.'/api/kanban/tareas'.get -or -not $spec.paths.'/api/kanban/tareas'.post -or -not $spec.paths.'/api/kanban/tareas/{id}'.put -or -not $spec.paths.'/api/kanban/tareas/{id}'.delete -or -not $spec.paths.'/api/kanban/tareas/{id}/estado'.patch) { throw "Documentación de Kanban incompleta" }
             if (-not $spec.paths.'/api/calcular'.post -or -not $spec.paths.'/api/proyecto'.get) { throw "Documentación de proyecto incompleta" }
             if (-not $spec.paths.'/api/pokemon'.get -or -not $spec.paths.'/api/pokemon/{id}'.get) { throw "Documentación Pokédex incompleta" }
+            if (-not $spec.paths.'/api/ollama/estado'.get -or -not $spec.paths.'/api/ollama/chat'.post) { throw "Documentación de Ollama incompleta" }
             if (-not $spec.paths.'/api/laboratorio/ejecutar'.post) { throw "Documentación del laboratorio incompleta" }
             if (-not $spec.paths.'/api/juego/nivel'.get) { throw "Documentación del juego incompleta" }
             $api = "http://127.0.0.1:38080/api/kanban/tareas"

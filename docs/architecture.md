@@ -27,6 +27,10 @@ flowchart TD
     App --> Pokemon[Pokédex: controller]
     Pokemon --> PokeService[Servicio y caché]
     PokeService --> External[PokéAPI vía reqwest]
+    App --> Lab[Laboratorio de Rust]
+    Lab --> Playground[Rust Playground remoto]
+    App --> OllamaAPI[Módulo Ollama]
+    OllamaAPI --> Ollama[Ollama local / Qwen3]
     App --> Docs[Swagger UI / OpenAPI]
     Desktop[Aplicación de escritorio] --> Menu[Menú principal egui]
     Menu --> CalcCore
@@ -50,7 +54,7 @@ flowchart TD
 
 ## Portal de proyectos
 
-El módulo `portal.rs` sirve la landing desde `web/portal/`. Su HTML organiza cada ejemplo en una sección independiente, conserva la demo de cálculo y enlaza a Kanban, Pokédex, Chispa y Swagger. Los recursos propios se integran mediante `include_str!` e `include_bytes!`, de modo que la página principal no depende de un CDN. Para añadir otra sección, registra su enlace en la navegación, en el índice y en la lista de proyectos, y comprueba que los ID y las rutas sean únicos.
+El módulo `portal.rs` sirve la landing desde `web/portal/`. Su HTML organiza cada ejemplo en una sección independiente, conserva la demo de cálculo y enlaza a Kanban, Pokédex, Chispa, Laboratorio, Ollama y Swagger. Los recursos propios se integran mediante `include_str!` e `include_bytes!`, de modo que la página principal no depende de un CDN. Para añadir otra sección, registra su enlace en la navegación, en el índice y en la lista de proyectos, y comprueba que los ID y las rutas sean únicos.
 
 ## Capas de un ejemplo con base de datos: Kanban
 
@@ -70,6 +74,10 @@ La dirección de llamadas es controlador → servicio → repositorio. El servic
 `src/pokemon/` contiene el servicio, modelos y errores independientes de HTTP entrante. El cliente HTTPS (`reqwest`) utiliza una caché por recurso en memoria. El listado limita identificadores a 1–150 y obtiene los tipos bajo demanda sin realizar 150 llamadas de detalle. El adaptador `src/web/modules/pokemon/controller.rs` convierte los errores de dominio a respuestas HTTP y documenta las rutas en Swagger. Los modelos derivan OpenAPI sólo con la característica `web`.
 
 El escritorio reutiliza el mismo servicio de forma directa, sin una API local. `pokemon_worker.rs` crea el runtime Tokio al acceder a la Pokédex, ejecuta peticiones en segundo plano y comunica resultados al hilo gráfico mediante canales. Al cambiar el tipo o cerrar una ficha se descarta la consulta anterior. Egui recibe una solicitud de repintado al terminar cada petición. Las miniaturas usan sprites y el detalle muestra arte oficial, ambos cargados con egui_extras. `pokemon_images.rs` centraliza el estado de carga, los mensajes de error, el tiempo máximo de espera de 20 segundos y la limpieza de caché para reintentos.
+
+## Ejemplo de IA local: Ollama
+
+`src/web/modules/ollama/mod.rs` encapsula el cliente HTTP, validaciones, DTO y rutas de chat. El navegador llama exclusivamente a Axum en el mismo origen; este envía solicitudes a `127.0.0.1:11434` mediante reqwest, con el modelo fijo `qwen3:4b`. El estado se comprueba con `/api/tags` y el chat usa `/api/chat` sin streaming. El cliente no acepta direcciones ni modelos de entrada, no usa proxies ni sigue redirecciones; el módulo se habilita únicamente en loopback. Los mensajes se conservan en la pestaña y no se registran en SQLite. Las pruebas usan un servidor Ollama simulado y comprueban el contrato HTTP sin descargar un modelo.
 
 ## Ventana principal nativa
 
@@ -114,3 +122,4 @@ cargo run --no-default-features --features web --bin andercode_web
 - Las URL públicas y los dos binarios no cambian.
 - El servidor sigue escuchando en `127.0.0.1:3000` por defecto; el Kanban aún no tiene autenticación.
 - GitHub Actions prueba que el CRUD conserva sus datos después de reiniciar el servidor.
+

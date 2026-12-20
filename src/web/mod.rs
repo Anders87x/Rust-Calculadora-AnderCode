@@ -21,12 +21,14 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     let listener = tokio::net::TcpListener::bind(&config.address).await?;
     let address = listener.local_addr()?;
+    let ollama = modules::ollama::OllamaService::new(address.ip().is_loopback())?;
     println!("AnderCode Web disponible en http://{address}");
     println!("Base de datos Kanban: {}", config.database_path.display());
     println!("Swagger UI: http://{address}/swagger-ui/");
     println!("Chispa: http://{address}/juego");
     println!("Laboratorio Rust: http://{address}/laboratorio");
-    axum::serve(listener, app::router(database, pokemon, playground)).await?;
+    println!("Ollama local: http://{address}/ollama");
+    axum::serve(listener, app::router(database, pokemon, playground, ollama)).await?;
     Ok(())
 }
 

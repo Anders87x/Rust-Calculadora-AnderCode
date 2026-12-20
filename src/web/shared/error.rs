@@ -34,6 +34,18 @@ impl ApiError {
         Self { status: StatusCode::TOO_MANY_REQUESTS, message: "Espera un momento antes de volver a ejecutar." }
     }
 
+    pub(crate) fn forbidden(message: &'static str) -> Self {
+        Self { status: StatusCode::FORBIDDEN, message }
+    }
+
+    pub(crate) fn unavailable(message: &'static str) -> Self {
+        Self { status: StatusCode::SERVICE_UNAVAILABLE, message }
+    }
+
+    pub(crate) fn gateway_timeout(message: &'static str) -> Self {
+        Self { status: StatusCode::GATEWAY_TIMEOUT, message }
+    }
+
     pub(crate) fn internal() -> Self {
         Self { status: StatusCode::INTERNAL_SERVER_ERROR, message: "No se pudo acceder a la base de datos." }
     }

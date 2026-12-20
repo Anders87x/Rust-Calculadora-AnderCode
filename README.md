@@ -4,7 +4,7 @@ Aplicaciones sobre el proyecto original `hola_rust`: una suite de escritorio con
 
 ## Portal principal de AnderCode
 
-El portal web agrupa los ejemplos en siete secciones: laboratorio de Rust, calculadora (demo interactiva), Kanban, Pokédex, Chispa, aplicaciones nativas y documentación Swagger. Tiene enlaces rápidos a cada proyecto, diseño adaptable y recursos integrados en el ejecutable. Las vistas del Kanban, Pokédex y escritorio son ilustraciones con datos de ejemplo; la vista de Chispa se generó con el renderizador del propio juego. No requiere cargar imágenes de terceros en la landing.
+El portal web agrupa los ejemplos en ocho secciones: laboratorio de Rust, IA local con Ollama, calculadora (demo interactiva), Kanban, Pokédex, Chispa, aplicaciones nativas y documentación Swagger. Tiene enlaces rápidos a cada proyecto, diseño adaptable y recursos integrados en el ejecutable. Las vistas del Kanban, Pokédex y escritorio son ilustraciones con datos de ejemplo; la vista de Chispa se generó con el renderizador del propio juego. No requiere cargar imágenes de terceros en la landing.
 
 El [logotipo oficial de Rust (versión white-outline)](https://github.com/rust-lang/rust-artwork/blob/main/logo/rust-logo-white-outline.svg) se distribuye sin modificaciones bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) y pertenece al Rust Project. Rust es una marca de la Rust Foundation; este portal educativo de AnderCode no es oficial ni está afiliado a ella.
 
@@ -260,6 +260,28 @@ cargo run --no-default-features --features web --bin andercode_web
 - El catálogo está en `web/laboratorio/lessons.json`; las rutas y el cliente remoto están en `src/web/modules/laboratorio/mod.rs`; Swagger documenta la API.
 - Para verificar todos los ejemplos con Rust local: `node tests/check-rust-examples.cjs` (requiere Node y rustc estable).
 
+## IA local con Ollama (Qwen3)
+
+Este ejemplo conecta el navegador con Ollama mediante una API REST en Rust. Usa el modelo fijo `qwen3:4b` y la dirección local `http://127.0.0.1:11434`; no necesita API key. Ollama debe ejecutarse **en la misma computadora que el servidor Rust**, no en una computadora diferente.
+
+1. Abre Ollama en Windows. Si el servidor no está activo, ejecuta `ollama serve` en otra terminal (no es necesario si la app ya lo inició).
+2. Verifica el modelo con `ollama list`. Si no aparece, ejecuta `ollama pull qwen3:4b`.
+3. Ejecuta el portal:
+
+```powershell
+cargo run --no-default-features --features web --bin andercode_web
+```
+
+4. Abre [http://127.0.0.1:3000/ollama](http://127.0.0.1:3000/ollama), comprueba la conexión y comienza a conversar.
+
+La API consulta `GET /api/tags` y utiliza `POST /api/chat` de Ollama con `stream: false` y `think: false`. El frontend espera el resultado completo y muestra el tiempo y tokens cuando están disponibles. Conserva el chat en memoria de la pestaña y envía hasta cinco pares previos más la pregunta actual, dentro de 12 KiB. Los mensajes no se almacenan en SQLite ni se imprimen en los logs del servidor. El modelo tiene contexto de 4096 tokens, límite de generación de 512 tokens y permanece cargado dos minutos tras responder. El primer mensaje puede tardar si el modelo debe cargarse.
+
+- `GET /api/ollama/estado`: consulta si Ollama está disponible y si existe el modelo.
+- `POST /api/ollama/chat`: recibe `{"messages":[{"role":"user","content":"Hola"}]}`. Devuelve modelo, texto, duración y tokens.
+- Las operaciones están documentadas en Swagger. El servidor Rust solo las habilita si escucha en loopback; usa localhost, 127.0.0.1 o [::1]. No se admiten hosts ajenos, orígenes externos, direcciones Ollama arbitrarias o modelos elegidos por el navegador. Se procesa una consulta simultánea y el timeout es de 180 segundos.
+
+No publiques Ollama ni este chat de ejemplo directamente en Internet. No modifica la configuración de Ollama ni descarga modelos automáticamente. Las consultas a modelos locales no necesitan Internet después de la descarga; consulta la [FAQ de Ollama](https://docs.ollama.com/faq) si deseas deshabilitar todas sus funciones cloud para tu instalación.
+
 ## Chispa: Ruta del Cobre (juego web)
 
 Abre [http://127.0.0.1:3000/juego](http://127.0.0.1:3000/juego) o pulsa **Juego** en el portal principal. Es un escenario original con estilo pixel art y gráficos dibujados en Canvas, sin recursos externos.
@@ -350,6 +372,8 @@ hola_rust/
 │           ├── calculator.rs    # API de la calculadora
 │           ├── juego/          # Página, modelos y API del nivel
 │           │   └── mod.rs
+│           ├── ollama/         # Chat con Ollama local
+│           │   └── mod.rs
 │           ├── laboratorio/    # Temario y ejecución remota
 │           │   └── mod.rs
 │           ├── pokemon/        # Adaptador HTTP del cliente compartido
@@ -367,11 +391,13 @@ hola_rust/
 │   ├── kanban/                 # index.html, styles.css, app.js
 │   ├── pokemon/                # index.html, styles.css, app.js
 │   ├── juego/                  # index.html, styles.css, app.js, level.json
-│   └── laboratorio/            # index.html, styles.css, app.js, lessons.json
+│   ├── laboratorio/            # index.html, styles.css, app.js, lessons.json
+│   └── ollama/                 # index.html, styles.css, app.js
 ├── tests/
 │   ├── juego.test.cjs          # Pruebas de la simulación Canvas
 │   ├── portal.test.cjs          # Pruebas de navegación y demo de cálculo
 │   ├── laboratorio.test.cjs     # Pruebas del temario, editor y API
+│   ├── ollama.test.cjs          # Pruebas de chat y estado
 │   └── check-rust-examples.cjs  # Compila los 39 ejemplos educativos
 └── data/                       # SQLite local (ignorado por Git)
 ```

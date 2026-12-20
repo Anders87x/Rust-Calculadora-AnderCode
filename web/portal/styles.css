@@ -189,3 +189,16 @@ kbd{display:inline-block;padding:2px 6px;margin-right:2px;font:600 11px ui-monos
 .lab-code{margin:0;padding:24px 20px;background:#111821;color:#edf2f7;font:14px/1.8 Consolas,monospace;overflow-x:auto}
 .lab-output{border-top:1px solid #364453;background:#161f29;padding:14px 20px;color:#89dfb6}
 .lab-output span{font-size:11px;color:#aab6c5}.lab-output pre{margin:4px 0 0;font:13px/1.6 Consolas,monospace}
+
+/* Acceso y vista ilustrativa de la IA local. */
+.lab-index{grid-column:span 2}
+.ollama-index{border-color:#5d7791;background:#223246}
+.ollama-icon,.ollama-avatar{background:#324a62;color:#ffd0a5;font:700 17px Consolas,monospace}
+.ollama-avatar{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:7px;font-size:14px}
+.ollama-preview-chat{padding:20px;display:grid;gap:14px;background:#111923}
+.ollama-preview-chat small{display:block;color:#a7b5c6;font-size:11px;margin-bottom:4px}
+.ollama-preview-chat p{margin:0;padding:12px 14px;font-size:14px;line-height:1.6;border-radius:8px}
+.ollama-preview-user{justify-self:end;text-align:right;max-width:86%}.ollama-preview-user p{background:#58402c;border:1px solid #846044;color:#ffe2cb}
+.ollama-preview-answer{max-width:92%}.ollama-preview-answer p{background:#243343;border:1px solid #394d62;color:#e7edf5}
+.ollama-flow{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;font-size:12px;color:#b2c0cf}.ollama-flow span:nth-child(odd){border:1px solid #405268;border-radius:6px;padding:6px 8px;background:#192738;color:#dae4ee}
+@media(max-width:760px){.lab-index{grid-column:auto}.ollama-preview-chat{padding:14px}.ollama-preview-chat p{font-size:13px}}

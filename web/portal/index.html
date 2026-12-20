@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Aprende Rust con proyectos de AnderCode: laboratorio interactivo, calculadora, Kanban, Pokédex, Chispa, aplicaciones nativas y APIs REST.">
+  <meta name="description" content="Aprende Rust con proyectos de AnderCode: laboratorio interactivo, calculadora, Kanban, Pokédex, Chispa, IA local con Ollama, aplicaciones nativas y APIs REST.">
   <meta name="theme-color" content="#10151e">
   <title>AnderCode · Laboratorio Rust</title>
   <link rel="stylesheet" href="/styles.css">
@@ -15,7 +15,7 @@
     <div class="shell nav">
       <a class="brand" href="#inicio" aria-label="AnderCode, inicio"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Ander<span>Code</span></span></a>
       <nav aria-label="Navegación principal">
-        <a href="/laboratorio">Laboratorio</a><a href="#proyecto">Proyectos</a><a href="#calculadora">Calculadora</a>
+        <a href="/laboratorio">Laboratorio</a><a href="/ollama">IA local</a><a href="#proyecto">Proyectos</a><a href="#calculadora">Calculadora</a>
         <a href="/kanban">Kanban</a><a href="/pokemon">Pokédex</a>
         <a href="/juego">Chispa</a><a href="#escritorio">Escritorio</a><a href="/swagger-ui/">Swagger API</a>
       </nav>
@@ -29,13 +29,13 @@
         <div class="hero-content">
           <p class="eyebrow"><span class="eyebrow-line"></span> Laboratorio de desarrollo con Rust</p>
           <h1 id="hero-title">Aprende Rust.<br> <span>Crea proyectos reales.</span></h1>
-          <p class="hero-description">Desde los fundamentos del lenguaje hasta aplicaciones web, APIs REST, bases de datos y videojuegos. Aprende programando con AnderCode y prueba cada proyecto.</p>
+          <p class="hero-description">Desde los fundamentos del lenguaje hasta aplicaciones web, APIs REST, bases de datos, inteligencia artificial y videojuegos. Aprende programando con AnderCode y prueba cada proyecto.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="/laboratorio">Aprender Rust <span aria-hidden="true">→</span></a>
             <a class="btn btn-outline" href="#proyecto">Explorar proyectos <span aria-hidden="true">↓</span></a>
             <a class="btn btn-outline" href="https://github.com/Anders87x/Rust-Calculadora-AnderCode/tree/feature/calculadora-desktop">Ver repositorio <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="hero-meta"><span>Backend</span><span>Escritorio</span><span>Web</span><span>Videojuegos</span></div>
+          <div class="hero-meta"><span>Backend</span><span>Escritorio</span><span>Web</span><span>Videojuegos</span><span>IA local</span></div>
         </div>
         <div class="hero-art">
           <div class="logo-stage">
@@ -61,6 +61,7 @@
       </div>
       <div class="index-grid">
         <a href="#laboratorio" class="index-item lab-index"><span class="index-icon lab-icon" aria-hidden="true">rs</span><span><strong>Laboratorio de Rust</strong><small>13 temas · 39 ejemplos interactivos</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
+        <a href="#ollama" class="index-item ollama-index"><span class="index-icon ollama-icon" aria-hidden="true">Q</span><span><strong>IA local con Ollama</strong><small>Qwen3 · Chat local</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
         <a href="#calculadora" class="index-item"><span class="index-icon calc-icon" aria-hidden="true">±</span><span><strong>Calculadora</strong><small>Web + escritorio</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
         <a href="#kanban" class="index-item"><span class="index-icon kanban-icon" aria-hidden="true">▥</span><span><strong>Kanban</strong><small>CRUD + SQLite</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
         <a href="#pokedex" class="index-item"><span class="index-icon poke-icon" aria-hidden="true">◎</span><span><strong>Pokédex</strong><small>API externa</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
@@ -91,6 +92,28 @@
 Paso 2
 Paso 3</pre></div>
           <div class="visual-bottom"><span>Rust estable · Edición 2024</span><span>Editor + consola</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-section tone-light" id="ollama" aria-labelledby="ollama-heading">
+      <div class="shell project-layout visual-first">
+        <div class="project-copy">
+          <div class="tags"><span>Rust</span><span>Ollama</span><span>Qwen3:4b</span></div>
+          <h2 id="ollama-heading">Inteligencia artificial <span>en tu PC</span></h2>
+          <p>Conversa con Qwen3 desde nuestro portal. Rust conecta con el servidor Ollama de tu propia computadora, sin API keys ni un servicio de IA en la nube.</p>
+          <ul class="feature-list"><li>Comprobación de conexión y modelo disponible.</li><li>Historial reciente para preguntas de seguimiento.</li><li>Respuestas, tiempo de generación y tokens.</li></ul>
+          <div class="hero-actions"><a class="btn btn-primary" href="/ollama">Abrir chat local <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="/swagger-ui/">Consultar API</a></div>
+          <p class="endpoint"><span>API REST</span><code>/api/ollama/chat</code></p>
+        </div>
+        <div class="project-visual ollama-visual" aria-label="Ilustración del chat local con Qwen3">
+          <div class="visual-top"><span class="visual-title"><span class="ollama-avatar">Q</span> Qwen3</span><span class="visual-caption">qwen3:4b</span></div>
+          <div class="ollama-preview-chat">
+            <div class="ollama-preview-user"><small>Tú</small><p>¿Qué es Rust?</p></div>
+            <div class="ollama-preview-answer"><small>Qwen3</small><p>Rust es un lenguaje de programación que combina rendimiento y seguridad de memoria. Podemos usarlo para crear aplicaciones de escritorio, web y mucho más.</p></div>
+            <div class="ollama-flow"><span>Navegador</span><span aria-hidden="true">→</span><span>Rust</span><span aria-hidden="true">→</span><span>Ollama</span></div>
+          </div>
+          <div class="visual-bottom"><span>Ejemplo ilustrativo</span><span>127.0.0.1:11434</span></div>
         </div>
       </div>
     </section>
@@ -246,6 +269,7 @@ Paso 3</pre></div>
             <div class="route-item"><span class="method get">GET</span><code>/api/pokemon</code><small>Pokédex</small></div>
             <div class="route-item"><span class="method get">GET</span><code>/api/juego/nivel</code><small>Chispa</small></div>
             <div class="route-item"><span class="method post">POST</span><code>/api/laboratorio/ejecutar</code><small>Laboratorio</small></div>
+            <div class="route-item"><span class="method post">POST</span><code>/api/ollama/chat</code><small>IA local</small></div>
           </div>
           <div class="visual-bottom"><span>Ejemplos de endpoints</span><span>JSON · HTTP</span></div>
         </div>
