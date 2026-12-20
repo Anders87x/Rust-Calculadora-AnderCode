@@ -28,6 +28,8 @@ jobs:
         run: cargo +stable test --no-default-features
       - name: Pruebas del motor nativo de Chispa sin GUI
         run: cargo +stable test --no-default-features --features game
+      - name: Pruebas del cliente de Ollama sin GUI ni servidor
+        run: cargo +stable test --no-default-features --features ollama
       - name: Pruebas unitarias de la web
         run: cargo +stable test --no-default-features --features web
       - name: Pruebas unitarias de escritorio
@@ -168,4 +170,5 @@ jobs:
             target/release/andercode_web.exe
             Cargo.lock
           if-no-files-found: error
+
 

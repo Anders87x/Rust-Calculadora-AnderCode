@@ -8,6 +8,9 @@ pub mod logging;
 #[cfg(feature = "pokeapi")]
 mod pokemon;
 
+#[cfg(feature = "ollama")]
+mod ollama;
+
 #[cfg(feature = "game")]
 mod game;
 
@@ -16,3 +19,4 @@ pub mod desktop;
 
 #[cfg(feature = "web")]
 pub mod web;
+

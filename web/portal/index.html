@@ -61,7 +61,7 @@
       </div>
       <div class="index-grid">
         <a href="#laboratorio" class="index-item lab-index"><span class="index-icon lab-icon" aria-hidden="true">rs</span><span><strong>Laboratorio de Rust</strong><small>13 temas · 39 ejemplos interactivos</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
-        <a href="#ollama" class="index-item ollama-index"><span class="index-icon ollama-icon" aria-hidden="true">Q</span><span><strong>IA local con Ollama</strong><small>Qwen3 · Chat local</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
+        <a href="#ollama" class="index-item ollama-index"><span class="index-icon ollama-icon" aria-hidden="true">Q</span><span><strong>IA local con Ollama</strong><small>Qwen3 · Web + escritorio</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
         <a href="#calculadora" class="index-item"><span class="index-icon calc-icon" aria-hidden="true">±</span><span><strong>Calculadora</strong><small>Web + escritorio</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
         <a href="#kanban" class="index-item"><span class="index-icon kanban-icon" aria-hidden="true">▥</span><span><strong>Kanban</strong><small>CRUD + SQLite</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
         <a href="#pokedex" class="index-item"><span class="index-icon poke-icon" aria-hidden="true">◎</span><span><strong>Pokédex</strong><small>API externa</small></span><span class="index-arrow" aria-hidden="true">↓</span></a>
@@ -101,9 +101,9 @@ Paso 3</pre></div>
         <div class="project-copy">
           <div class="tags"><span>Rust</span><span>Ollama</span><span>Qwen3:4b</span></div>
           <h2 id="ollama-heading">Inteligencia artificial <span>en tu PC</span></h2>
-          <p>Conversa con Qwen3 desde nuestro portal. Rust conecta con el servidor Ollama de tu propia computadora, sin API keys ni un servicio de IA en la nube.</p>
+          <p>Conversa con Qwen3 desde nuestro portal o la aplicación nativa de escritorio. Rust conecta con Ollama en tu computadora, sin API keys ni un servicio de IA en la nube.</p>
           <ul class="feature-list"><li>Comprobación de conexión y modelo disponible.</li><li>Historial reciente para preguntas de seguimiento.</li><li>Respuestas, tiempo de generación y tokens.</li></ul>
-          <div class="hero-actions"><a class="btn btn-primary" href="/ollama">Abrir chat local <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="/swagger-ui/">Consultar API</a></div>
+          <div class="hero-actions"><a class="btn btn-primary" href="/ollama">Abrir chat local <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="#escritorio">Versión de escritorio</a><a class="btn btn-outline" href="/swagger-ui/">Consultar API</a></div>
           <p class="endpoint"><span>API REST</span><code>/api/ollama/chat</code></p>
         </div>
         <div class="project-visual ollama-visual" aria-label="Ilustración del chat local con Qwen3">
@@ -235,15 +235,15 @@ Paso 3</pre></div>
         <div class="project-copy">
           <div class="tags"><span>Rust</span><span>eframe</span><span>egui</span></div>
           <h2 id="desktop-heading">Aplicaciones <span>de escritorio</span></h2>
-          <p>Una ventana nativa con accesos a la calculadora, la Pokédex y Chispa, sin depender del navegador ni de un servidor web local para iniciar.</p>
-          <ul class="feature-list"><li>Compilación de un ejecutable para Windows.</li><li>Navegación nativa y estado compartido.</li><li>Logs con niveles de diagnóstico durante desarrollo.</li></ul>
+          <p>Una ventana nativa con accesos a la calculadora, la Pokédex, Chispa e IA local con Ollama, sin depender del navegador ni de un servidor web para iniciar.</p>
+          <ul class="feature-list"><li>Compilación de un ejecutable para Windows.</li><li>Navegación nativa y estado compartido.</li><li>Chat Ollama con Qwen3, historial y prompt compartido con la web.</li><li>Logs con niveles de diagnóstico durante desarrollo.</li></ul>
           <div class="hero-actions"><a class="btn btn-primary" href="https://github.com/Anders87x/Rust-Calculadora-AnderCode/blob/feature/calculadora-desktop/README.md">Guía de ejecución <span aria-hidden="true">↗</span></a><a class="btn btn-outline" href="https://github.com/Anders87x/Rust-Calculadora-AnderCode/blob/feature/calculadora-desktop/src/desktop/app.rs">Código de escritorio <span aria-hidden="true">↗</span></a></div>
           <p class="endpoint"><span>Ejecutar localmente</span><code>cargo run</code></p>
         </div>
         <div class="project-visual desktop-visual" aria-label="Vista ilustrativa del menú de la aplicación nativa">
           <div class="desktop-titlebar"><span>AnderCode | Aplicaciones Rust</span><span aria-hidden="true">— &nbsp;□ &nbsp;×</span></div>
-          <div class="desktop-nav"><strong>AnderCode</strong><span>Inicio</span><span>Calculadora</span><span>Pokédex</span><span>Chispa</span></div>
-          <div class="desktop-main"><h3>Bienvenido a AnderCode</h3><p>Selecciona una aplicación</p><div class="desktop-modules"><div><span class="desktop-module-icon">±</span><strong>Calculadora</strong><small>Operaciones e historial</small></div><div><span class="desktop-module-icon">150</span><strong>Pokédex</strong><small>Catálogo y detalles</small></div><div><span class="desktop-module-icon">▶</span><strong>Chispa</strong><small>Juego nativo</small></div></div></div>
+          <div class="desktop-nav"><strong>AnderCode</strong><span>Inicio</span><span>Calculadora</span><span>Pokédex</span><span>Chispa</span><span>IA local</span></div>
+          <div class="desktop-main"><h3>Bienvenido a AnderCode</h3><p>Selecciona una aplicación</p><div class="desktop-modules"><div><span class="desktop-module-icon">±</span><strong>Calculadora</strong><small>Operaciones e historial</small></div><div><span class="desktop-module-icon">150</span><strong>Pokédex</strong><small>Catálogo y detalles</small></div><div><span class="desktop-module-icon">▶</span><strong>Chispa</strong><small>Juego nativo</small></div><div><span class="desktop-module-icon">Q</span><strong>IA local</strong><small>Ollama · Qwen3:4b</small></div></div></div>
           <div class="visual-bottom"><span>Ilustración de la interfaz</span><span>hola_rust.exe</span></div>
         </div>
       </div>
@@ -307,4 +307,5 @@ Paso 3</pre></div>
   </footer>
 </body>
 </html>
+
 

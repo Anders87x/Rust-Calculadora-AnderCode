@@ -16,6 +16,13 @@ test("la landing enlaza todos los proyectos y conserva anclas únicas",()=>{
   for(const id of ["demo","keypad","result","expression","calc-message","server-status"])assert(ids.includes(id),id);
 });
 
+test("la presentación del escritorio incluye la cuarta app, Ollama",()=>{
+  const desktop=html.match(/<section[^>]+id="escritorio"[\s\S]*?<\/section>/)?.[0];
+  assert(desktop);
+  for(const name of ["Calculadora","Pokédex","Chispa","IA local","Ollama · Qwen3:4b"])assert(desktop.includes(name),name);
+  assert(html.includes('href="#escritorio">Versión de escritorio'));
+});
+
 test("los recursos visuales son locales y el logo está atribuido",()=>{
   assert(html.includes('src="/portal/rust-logo.svg"'));
   assert(html.includes('src="/portal/chispa-preview.webp"'));
@@ -51,3 +58,4 @@ test("la demo conserva las operaciones HTTP y el botón de limpiar",async()=>{
   assert.equal(elements.result.textContent,"84");
   click("C");await settle();assert.deepEqual(requests.at(-1),[]);assert.equal(elements.result.textContent,"0");
 });
+

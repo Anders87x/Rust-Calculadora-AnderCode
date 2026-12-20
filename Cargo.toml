@@ -7,12 +7,13 @@ default-run = "hola_rust"
 
 [features]
 default = ["desktop"]
-desktop = ["dep:eframe", "dep:egui_extras", "dep:image", "pokeapi", "game"]
+desktop = ["dep:eframe", "dep:egui_extras", "dep:image", "pokeapi", "game", "ollama"]
 game = ["dep:serde", "dep:serde_json"]
 pokeapi = ["dep:tokio", "dep:serde", "dep:reqwest", "logging"]
+ollama = ["dep:tokio", "dep:serde", "dep:serde_json", "dep:reqwest", "logging"]
 logging = ["dep:log", "dep:env_logger"]
 console = [] # Consola visible también en compilaciones release de Windows
-web = ["dep:axum", "dep:rusqlite", "dep:utoipa", "dep:utoipa-swagger-ui", "pokeapi", "game"]
+web = ["dep:axum", "dep:rusqlite", "dep:utoipa", "dep:utoipa-swagger-ui", "pokeapi", "game", "ollama"]
 
 [dependencies]
 log = { version = "0.4", optional = true }
@@ -38,3 +39,4 @@ required-features = ["desktop"]
 name = "andercode_web"
 path = "src/bin/andercode_web.rs"
 required-features = ["web"]
+

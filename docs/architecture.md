@@ -9,7 +9,8 @@ Este proyecto es una colección de ejemplos educativos que comparte un mismo rep
 - `src/pokemon/`: cliente asíncrono compartido, modelos, reglas del catálogo y errores de dominio independientes de Axum y egui.
 - `src/bin/andercode_web.rs`: punto de entrada de `andercode_web`.
 - `src/calculator.rs`: motor y pruebas unitarias independientes de Axum y egui. Lo usan ambas aplicaciones.
-- `src/lib.rs`: declara los módulos y habilita las aplicaciones mediante las características opcionales `desktop` y `web`; ambas activan las características comunes `pokeapi` y `game`.
+- `src/lib.rs`: declara los módulos y habilita las aplicaciones mediante las características opcionales `desktop` y `web`; ambas activan las características comunes `pokeapi`, `game` y `ollama`.
+- `src/ollama.rs`: cliente asíncrono, prompt, parámetros, DTO y errores de Ollama, independiente de Axum y egui.
 - `src/game/`: definición del escenario compartida y motor Rust independiente de la interfaz gráfica.
 
 ## Servidor web
@@ -30,10 +31,14 @@ flowchart TD
     App --> Lab[Laboratorio de Rust]
     Lab --> Playground[Rust Playground remoto]
     App --> OllamaAPI[Módulo Ollama]
-    OllamaAPI --> Ollama[Ollama local / Qwen3]
+    OllamaAPI --> OllamaClient[Cliente compartido / ollama.rs]
+    OllamaClient --> Ollama[Ollama local / Qwen3]
     App --> Docs[Swagger UI / OpenAPI]
     Desktop[Aplicación de escritorio] --> Menu[Menú principal egui]
     Menu --> CalcCore
+    Menu --> OllamaNative[Chat Ollama egui]
+    OllamaNative --> OllamaWorker[Runtime Tokio y canal de respuestas]
+    OllamaWorker --> OllamaClient
     Menu --> ChispaNative[Chispa egui]
     ChispaNative --> GameEngine[Motor Rust]
     GameEngine --> GameLevel[Nivel JSON incorporado]
@@ -77,11 +82,15 @@ El escritorio reutiliza el mismo servicio de forma directa, sin una API local. `
 
 ## Ejemplo de IA local: Ollama
 
-`src/web/modules/ollama/mod.rs` encapsula el cliente HTTP, validaciones, DTO y rutas de chat. El navegador llama exclusivamente a Axum en el mismo origen; este envía solicitudes a `127.0.0.1:11434` mediante reqwest, con el modelo fijo `qwen3:4b`. El estado se comprueba con `/api/tags` y el chat usa `/api/chat` sin streaming. El servidor inyecta un system prompt en español, desactiva thinking y valida el campo final `respuesta` de la salida JSON antes de entregarlo al cliente. El navegador no puede modificar esas opciones. La página consulta `GET /api/ollama/configuracion` para mostrar el system prompt, el sufijo de la última pregunta y los parámetros desde la misma configuración que emplea el cliente HTTP; es una lectura local que no consulta Ollama. El cliente no acepta direcciones ni modelos de entrada, no usa proxies ni sigue redirecciones; el módulo se habilita únicamente en loopback. Los mensajes se conservan en la pestaña y no se registran en SQLite. Las pruebas usan un servidor Ollama simulado y comprueban el contrato HTTP sin descargar un modelo.
+El módulo `src/ollama.rs` encapsula el cliente reqwest, el prompt en español, las opciones del modelo, validaciones, DTO y errores del dominio. Se compila con la característica `ollama` y no depende de egui ni de Axum. Los DTO derivan OpenAPI únicamente con la característica `web`. Se usa el destino fijo `127.0.0.1:11434` y el modelo `qwen3:4b`, sin proxies ni redirecciones; se comprueba `/api/tags` y se conversa mediante `/api/chat` sin streaming. Se valida el JSON final con el campo `respuesta` para no publicar la respuesta cruda.
+
+El adaptador `src/web/modules/ollama/mod.rs` solo gestiona las rutas, restricciones HTTP de loopback y la conversión de errores a respuestas Axum. `GET /api/ollama/configuracion` permite consultar los parámetros compartidos sin contactar Ollama. Los endpoints web y su contrato JSON se conservan.
+
+`src/desktop/ollama_view.rs` usa el cliente de manera directa y un runtime Tokio de creación diferida. Un canal comunica el resultado al hilo gráfico y solicita un repintado; la espera no bloquea la ventana. El historial completo se conserva en memoria de la aplicación, pero el cliente recibe únicamente los pares recientes que respetan los límites de tamaño. La ventana **Ver prompt y parámetros** lee exactamente la configuración del cliente sin una API web. La web y el escritorio no comparten historial ni almacenan mensajes en SQLite. Las pruebas usan Ollama simulado en web y ejercitan la lógica compartida y la vista nativa en modo headless.
 
 ## Ventana principal nativa
 
-`src/desktop/app.rs` implementa un único `eframe::App` con un estado de navegación (`Screen`). Las vistas `CalculatorView`, `PokemonView` y `GameView` permanecen en memoria, por lo que regresar al inicio no reinicia el historial, los filtros o la partida. Chispa se pausa al salir de su pantalla. La paleta de colores y el marco de tarjetas están en `theme.rs`.
+`src/desktop/app.rs` implementa un único `eframe::App` con un estado de navegación (`Screen`). Las vistas `CalculatorView`, `PokemonView`, `GameView` y `OllamaView` permanecen en memoria, por lo que regresar al inicio no reinicia el historial, los filtros, la partida o la conversación. Chispa se pausa al salir de su pantalla. La paleta de colores y el marco de tarjetas están en `theme.rs`.
 
 El catálogo nativo calcula las columnas y filas a partir del espacio disponible, con hasta 12 tarjetas por página. Cada tarjeta tiene un rectángulo reservado y pinta su contenido dentro de él, evitando que la imagen o el texto amplíen la columna. La ficha y el catálogo admiten desplazamiento vertical. Las pruebas de layout headless verifican que las tarjetas caben en distintos tamaños de panel.
 
@@ -122,4 +131,5 @@ cargo run --no-default-features --features web --bin andercode_web
 - Las URL públicas y los dos binarios no cambian.
 - El servidor sigue escuchando en `127.0.0.1:3000` por defecto; el Kanban aún no tiene autenticación.
 - GitHub Actions prueba que el CRUD conserva sus datos después de reiniciar el servidor.
+
 

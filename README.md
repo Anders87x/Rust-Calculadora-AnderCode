@@ -1,6 +1,6 @@
 # AnderCode — Rust 🦀
 
-Aplicaciones sobre el proyecto original `hola_rust`: una suite de escritorio con egui/eframe y un portal con Axum/Tokio. Ambas interfaces reutilizan el motor de cálculo, el cliente de PokéAPI y el escenario de Chispa. El portal incluye además un Kanban con SQLite. La aplicación de escritorio no requiere tecnologías web.
+Aplicaciones sobre el proyecto original `hola_rust`: una suite de escritorio con egui/eframe y un portal con Axum/Tokio. Ambas interfaces reutilizan el motor de cálculo, el cliente de PokéAPI, el escenario de Chispa y el cliente de Ollama. El portal incluye además un Kanban con SQLite. La aplicación de escritorio no requiere tecnologías web.
 
 ## Portal principal de AnderCode
 
@@ -16,7 +16,7 @@ Abre [http://127.0.0.1:3000](http://127.0.0.1:3000).
 
 ## Aplicación de escritorio
 
-Al abrir `hola_rust.exe` (o ejecutar `cargo run`), el menú principal permite acceder a **Calculadora**, **Pokédex** y **Chispa**. Las tres pantallas comparten una única ventana nativa. El menú superior permite cambiar de aplicación sin perder el historial de la calculadora, los filtros del catálogo o la partida de Chispa (que se pausa automáticamente).
+Al abrir `hola_rust.exe` (o ejecutar `cargo run`), el menú principal permite acceder a **Calculadora**, **Pokédex**, **Chispa** e **IA local (Ollama)**. Las cuatro pantallas comparten una única ventana nativa. El menú superior permite cambiar de aplicación sin perder el historial de la calculadora, los filtros del catálogo o la partida de Chispa (que se pausa automáticamente), ni la conversación con Qwen3.
 
 ### Calculadora
 
@@ -54,6 +54,17 @@ Prueba solo el motor y el mapa, sin egui ni servidor web:
 ```powershell
 cargo test --no-default-features --features game
 ```
+
+### IA local con Ollama de escritorio
+
+En el menú de `hola_rust.exe`, selecciona **IA local**. Abre Ollama en la misma PC y comprueba que `qwen3:4b` aparezca al ejecutar `ollama list`. Si no está instalado, usa `ollama pull qwen3:4b`. No es necesario iniciar `andercode_web` ni abrir un navegador.
+
+- Chat nativo en español, comprobación de conexión, sugerencias de preguntas, nuevo chat, copia de respuestas, tiempo y tokens.
+- El historial de la ventana se conserva mientras navegas por los demás ejemplos. No se comparte con la pestaña web ni se escribe en SQLite. Se envían hasta cinco pares previos más la pregunta actual, con los mismos límites de tamaño de la web.
+- El modelo, el system prompt, el sufijo `/no_think`, los parámetros y la validación JSON se comparten en `src/ollama.rs`. **Ver prompt y parámetros** abre una ventana de solo lectura con botones para copiar ambos.
+- Un runtime Tokio se inicia al entrar en la vista por primera vez. Las consultas se resuelven en segundo plano sin bloquear egui; se muestra el estado de generación y se restaura la pregunta si falla.
+- Usa **Enviar** o Ctrl+Enter. Las respuestas se reciben completas (sin streaming). No se inician Ollama ni se descargan modelos de manera automática.
+- El mismo modelo y servicio se usan desde la versión web, pero cada aplicación conserva su propia conversación en memoria.
 
 ## Requisitos en Windows
 
@@ -274,7 +285,7 @@ cargo run --no-default-features --features web --bin andercode_web
 
 4. Abre [http://127.0.0.1:3000/ollama](http://127.0.0.1:3000/ollama), comprueba la conexión y comienza a conversar. Si tenías una conversación de la versión anterior, pulsa **Nuevo chat** para evitar que las respuestas viejas en inglés influyan en el contexto.
 
-La API consulta `GET /api/tags` y utiliza `POST /api/chat` de Ollama con `stream: false` y `think: false`. Rust añade en cada consulta un mensaje de sistema que solicita español, respuesta directa y salida JSON con el campo `respuesta`, además de `/no_think` para Qwen3. Se utiliza temperatura 0.2 para favorecer consistencia. El backend valida la respuesta estructurada y no muestra texto crudo ni bloques de razonamiento; si el modelo no respeta el formato, indica un error en español. El frontend espera el resultado completo y muestra el tiempo y tokens cuando están disponibles. Conserva el chat en memoria de la pestaña y envía hasta cinco pares previos más la pregunta actual, dentro de 12 KiB. Los mensajes no se almacenan en SQLite ni se imprimen en los logs del servidor. El modelo tiene contexto de 4096 tokens, límite de generación de 512 tokens y permanece cargado dos minutos tras responder. El primer mensaje puede tardar si el modelo debe cargarse.
+La API consulta `GET /api/tags` y utiliza `POST /api/chat` de Ollama con `stream: false` y `think: false`. Rust añade en cada consulta un mensaje de sistema que solicita español, respuesta directa y salida JSON con el campo `respuesta`, además de `/no_think` para Qwen3. Se utiliza temperatura 0.2 para favorecer consistencia. El cliente compartido `src/ollama.rs` valida la respuesta estructurada y no muestra texto crudo ni bloques de razonamiento; si el modelo no respeta el formato, indica un error en español. El frontend espera el resultado completo y muestra el tiempo y tokens cuando están disponibles. Conserva el chat en memoria de la pestaña y envía hasta cinco pares previos más la pregunta actual, dentro de 12 KiB. Los mensajes no se almacenan en SQLite ni se imprimen en los logs del servidor. El modelo tiene contexto de 4096 tokens, límite de generación de 512 tokens y permanece cargado dos minutos tras responder. El primer mensaje puede tardar si el modelo debe cargarse.
 
 - Abre **Prompt del sistema y parámetros de Qwen3** en la página para ver y copiar las instrucciones exactas de Rust, incluso si Ollama no está iniciado. Es una vista de solo lectura.
 - `GET /api/ollama/configuracion`: configuración educativa del chat, sin mensajes del usuario ni conexión con el modelo.
@@ -338,6 +349,7 @@ hola_rust/
 │   ├── main.rs                 # Entrada del ejecutable de escritorio
 │   ├── lib.rs                  # Biblioteca y características Cargo
 │   ├── calculator.rs           # Motor de cálculo compartido
+│   ├── ollama.rs               # Cliente y prompt compartidos de Ollama
 │   ├── logging.rs              # Configuración compartida de logs
 │   ├── bin/
 │   │   └── andercode_web.rs    # Entrada del servidor web
@@ -347,6 +359,7 @@ hola_rust/
 │   │   ├── calculator_view.rs  # Calculadora egui
 │   │   ├── game_view.rs        # Entrada, estado y HUD de Chispa
 │   │   ├── game_art.rs         # Renderizador nativo de Chispa
+│   │   ├── ollama_view.rs      # Chat nativo, tareas y prompt
 │   │   ├── pokemon_view.rs     # Catálogo y ficha egui
 │   │   ├── pokemon_images.rs   # Estado y reintentos de imágenes
 │   │   ├── pokemon_worker.rs   # Consultas fuera del hilo gráfico
@@ -374,7 +387,7 @@ hola_rust/
 │           ├── calculator.rs    # API de la calculadora
 │           ├── juego/          # Página, modelos y API del nivel
 │           │   └── mod.rs
-│           ├── ollama/         # Chat con Ollama local
+│           ├── ollama/         # Adaptador web de Ollama local
 │           │   └── mod.rs
 │           ├── laboratorio/    # Temario y ejecución remota
 │           │   └── mod.rs
@@ -404,7 +417,7 @@ hola_rust/
 └── data/                       # SQLite local (ignorado por Git)
 ```
 
-El flujo de una petición Kanban es: Router → Controller → Service → Repository → SQLite. Los resultados vuelven como JSON. La lógica matemática permanece en `src/calculator.rs`. El cliente de PokéAPI está en `src/pokemon/`: ambos se reutilizan entre escritorio y web, aunque cada proceso mantiene su propia caché.
+El flujo de una petición Kanban es: Router → Controller → Service → Repository → SQLite. Los resultados vuelven como JSON. La lógica matemática permanece en `src/calculator.rs`. Los clientes de PokéAPI y de Ollama están en `src/pokemon/` y `src/ollama.rs`: se reutilizan entre escritorio y web, aunque cada proceso mantiene su propio estado.
 
 Los módulos conservan las URL existentes, comandos de ejecución, ejecutables, variables de entorno y el esquema de datos. No necesitas recrear `data/kanban.sqlite3`.
 
@@ -421,4 +434,5 @@ cargo test --no-default-features --features web
 La primera orden prueba el motor de cálculo sin dependencias opcionales. Las otras prueban la aplicación de escritorio (navegación y vistas headless, filtros y paginación) y el servidor (incluido el cliente PokéAPI con respuestas simuladas), respectivamente. GitHub Actions también compila ambos ejecutables y verifica las rutas HTTP, Swagger, las operaciones CRUD y la persistencia tras reiniciar el servidor.
 
 Proyecto educativo de **AnderCode**.
+
 
