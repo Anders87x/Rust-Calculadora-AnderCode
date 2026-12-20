@@ -16,12 +16,14 @@ jobs:
         uses: actions/checkout@v4
       - name: Preparar Rust estable
         run: rustup update stable
-      - name: Preparar Node.js para probar el juego
+      - name: Preparar Node.js para pruebas web
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Pruebas del juego y portal
-        run: node --test tests/juego.test.cjs tests/portal.test.cjs
+      - name: Pruebas del juego, portal y laboratorio
+        run: node --test tests/juego.test.cjs tests/portal.test.cjs tests/laboratorio.test.cjs
+      - name: Compilar y ejecutar los 39 ejemplos de Rust
+        run: node tests/check-rust-examples.cjs
       - name: Pruebas del motor sin dependencias opcionales
         run: cargo +stable test --no-default-features
       - name: Pruebas del motor nativo de Chispa sin GUI
@@ -63,7 +65,7 @@ jobs:
             foreach ($asset in @("styles.css", "app.js")) {
               if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso no disponible" }
             }
-            foreach ($section in @("calculadora", "kanban", "pokedex", "chispa", "escritorio", "api")) {
+            foreach ($section in @("calculadora", "kanban", "pokedex", "chispa", "escritorio", "api", "laboratorio")) {
               if ($page.Content -notmatch ('id="' + $section + '"')) { throw "Falta sección del portal: $section" }
             }
             $rustLogo = Invoke-WebRequest "http://127.0.0.1:38080/portal/rust-logo.svg"
@@ -83,6 +85,16 @@ jobs:
             foreach ($asset in @("pokemon.css", "pokemon.js")) {
               if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso Pokédex no disponible" }
             }
+            $labPage = Invoke-WebRequest "http://127.0.0.1:38080/laboratorio"
+            if ($labPage.StatusCode -ne 200 -or $labPage.Content -notmatch "Laboratorio de Rust" -or $page.Content -notmatch 'href="/laboratorio"') { throw "Laboratorio incorrecto" }
+            foreach ($asset in @("laboratorio.css", "laboratorio.js", "laboratorio/lecciones.json")) {
+              if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso del laboratorio no disponible" }
+            }
+            $lessons = Invoke-RestMethod "http://127.0.0.1:38080/laboratorio/lecciones.json"
+            if ($lessons.Count -ne 13) { throw "Temario incorrecto" }
+            # El proveedor remoto se simula en cargo test; esta solicitud inválida no usa la red.
+            $invalidLab = Invoke-WebRequest "http://127.0.0.1:38080/api/laboratorio/ejecutar" -Method Post -ContentType "application/json" -Body '{"code":""}' -SkipHttpErrorCheck
+            if ($invalidLab.StatusCode -ne 400) { throw "Validación del laboratorio incorrecta" }
             $gamePage = Invoke-WebRequest "http://127.0.0.1:38080/juego"
             if ($gamePage.StatusCode -ne 200 -or $gamePage.Content -notmatch "Chispa") { throw "Juego incorrecto" }
             foreach ($asset in @("juego.css", "juego.js")) {
@@ -106,6 +118,7 @@ jobs:
             if (-not $spec.paths.'/api/kanban/tareas'.get -or -not $spec.paths.'/api/kanban/tareas'.post -or -not $spec.paths.'/api/kanban/tareas/{id}'.put -or -not $spec.paths.'/api/kanban/tareas/{id}'.delete -or -not $spec.paths.'/api/kanban/tareas/{id}/estado'.patch) { throw "Documentación de Kanban incompleta" }
             if (-not $spec.paths.'/api/calcular'.post -or -not $spec.paths.'/api/proyecto'.get) { throw "Documentación de proyecto incompleta" }
             if (-not $spec.paths.'/api/pokemon'.get -or -not $spec.paths.'/api/pokemon/{id}'.get) { throw "Documentación Pokédex incompleta" }
+            if (-not $spec.paths.'/api/laboratorio/ejecutar'.post) { throw "Documentación del laboratorio incompleta" }
             if (-not $spec.paths.'/api/juego/nivel'.get) { throw "Documentación del juego incompleta" }
             $api = "http://127.0.0.1:38080/api/kanban/tareas"
             $body = @{title="Tarea CI"; description="Prueba SQLite"; priority="medium"; status="todo"} | ConvertTo-Json
@@ -144,3 +157,4 @@ jobs:
             target/release/andercode_web.exe
             Cargo.lock
           if-no-files-found: error
+

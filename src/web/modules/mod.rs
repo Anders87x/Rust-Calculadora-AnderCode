@@ -3,5 +3,7 @@
 pub(super) mod calculator;
 pub(super) mod juego;
 pub(super) mod kanban;
+pub(super) mod laboratorio;
 pub(super) mod pokemon;
 pub(super) mod portal;
+

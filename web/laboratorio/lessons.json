@@ -1,0 +1,405 @@
+[
+  {
+    "id": "fundamentos",
+    "title": "Fundamentos",
+    "description": "Conoce la estructura de un programa, las variables y las constantes.",
+    "lessons": [
+      {
+        "id": "hola",
+        "title": "Hola, Rust",
+        "description": "fn main() es el punto de entrada. println! es una macro que escribe texto en la consola.",
+        "code": "fn main() {\n    println!(\"¡Hola, Rust!\");\n    println!(\"Bienvenido a AnderCode\");\n}\n",
+        "expected": "¡Hola, Rust!\nBienvenido a AnderCode",
+        "challenge": "Cambia el saludo para mostrar tu nombre."
+      },
+      {
+        "id": "variables",
+        "title": "Variables y mutabilidad",
+        "description": "let declara variables inmutables por defecto. Añade mut cuando necesites modificar su valor.",
+        "code": "fn main() {\n    let nombre = \"AnderCode\";\n    let mut visitas = 10;\n    visitas += 1;\n    println!(\"{nombre}: {visitas} visitas\");\n}\n",
+        "expected": "AnderCode: 11 visitas",
+        "challenge": "Prueba quitar mut y observa el error del compilador."
+      },
+      {
+        "id": "constantes",
+        "title": "Constantes y shadowing",
+        "description": "const define una constante con tipo explícito. Volver a usar let con el mismo nombre crea una nueva variable que oculta la anterior.",
+        "code": "const MAXIMO: u32 = 100;\n\nfn main() {\n    let valor = 5;\n    let valor = valor * 2;\n    println!(\"Valor: {valor}\");\n    println!(\"Máximo: {MAXIMO}\");\n}\n",
+        "expected": "Valor: 10\nMáximo: 100",
+        "challenge": "Cambia el cálculo y el valor de MAXIMO."
+      }
+    ]
+  },
+  {
+    "id": "tipos",
+    "title": "Tipos de datos",
+    "description": "Aprende los tipos básicos y cómo representar valores compuestos.",
+    "lessons": [
+      {
+        "id": "escalares",
+        "title": "Números, booleanos y caracteres",
+        "description": "i32 representa enteros con signo, u32 sin signo, f64 decimales, bool verdadero o falso y char un carácter Unicode.",
+        "code": "fn main() {\n    let edad: u32 = 25;\n    let saldo: i32 = -10;\n    let precio: f64 = 12.50;\n    let activo: bool = true;\n    let letra: char = 'R';\n    println!(\"{edad}, {saldo}, {precio:.2}, {activo}, {letra}\");\n}\n",
+        "expected": "25, -10, 12.50, true, R",
+        "challenge": "Cambia los valores y prueba asignar un número negativo a u32."
+      },
+      {
+        "id": "tuplas",
+        "title": "Tuplas y arreglos",
+        "description": "Una tupla puede combinar tipos distintos. Un arreglo tiene un tamaño fijo y elementos del mismo tipo; el índice empieza en cero.",
+        "code": "fn main() {\n    let persona = (\"Ana\", 24);\n    let numeros = [10, 20, 30];\n    println!(\"{} tiene {} años\", persona.0, persona.1);\n    println!(\"Primero: {}\", numeros[0]);\n    println!(\"Cantidad: {}\", numeros.len());\n}\n",
+        "expected": "Ana tiene 24 años\nPrimero: 10\nCantidad: 3",
+        "challenge": "Añade un cuarto número al arreglo."
+      },
+      {
+        "id": "conversion",
+        "title": "Conversión de tipos",
+        "description": "Rust no convierte todos los tipos automáticamente. f64::from convierte sin pérdida un i32 a f64; as permite conversiones explícitas, algunas con pérdida.",
+        "code": "fn main() {\n    let cantidad: i32 = 3;\n    let precio: f64 = 8.50;\n    let total = f64::from(cantidad) * precio;\n    println!(\"Total: {total:.2}\");\n    println!(\"Entero: {}\", total as i32);\n}\n",
+        "expected": "Total: 25.50\nEntero: 25",
+        "challenge": "Prueba con un total decimal diferente."
+      }
+    ]
+  },
+  {
+    "id": "cadenas",
+    "title": "Cadenas de texto",
+    "description": "Trabaja con texto Unicode, concatenación y métodos de String.",
+    "lessons": [
+      {
+        "id": "string",
+        "title": "&str y String",
+        "description": "&str es una vista prestada de texto. String posee el texto y puede crecer. push_str añade texto a una String mutable.",
+        "code": "fn main() {\n    let marca: &str = \"Ander\";\n    let mut nombre = String::from(marca);\n    nombre.push_str(\"Code\");\n    println!(\"{nombre}\");\n}\n",
+        "expected": "AnderCode",
+        "challenge": "Concatena tu nombre y apellido."
+      },
+      {
+        "id": "formato",
+        "title": "Concatenación con format!",
+        "description": "format! construye una String nueva a partir de valores. No imprime por sí misma.",
+        "code": "fn main() {\n    let nombre = \"Ana\";\n    let puntos = 120;\n    let mensaje = format!(\"{nombre} consiguió {puntos} puntos\");\n    println!(\"{mensaje}\");\n}\n",
+        "expected": "Ana consiguió 120 puntos",
+        "challenge": "Agrega una variable nivel al mensaje."
+      },
+      {
+        "id": "texto",
+        "title": "Métodos y Unicode",
+        "description": "len devuelve bytes, no caracteres. chars().count() cuenta valores escalares Unicode. split_whitespace divide texto por espacios.",
+        "code": "fn main() {\n    let texto = \"Rust ágil\";\n    println!(\"Bytes: {}\", texto.len());\n    println!(\"Caracteres: {}\", texto.chars().count());\n    println!(\"{}\", texto.to_uppercase());\n    for palabra in texto.split_whitespace() {\n        println!(\"{palabra}\");\n    }\n}\n",
+        "expected": "Bytes: 10\nCaracteres: 9\nRUST ÁGIL\nRust\nágil",
+        "challenge": "Prueba con palabras que tengan tildes."
+      }
+    ]
+  },
+  {
+    "id": "operadores",
+    "title": "Operadores",
+    "description": "Realiza cálculos, compara valores y combina condiciones.",
+    "lessons": [
+      {
+        "id": "aritmetica",
+        "title": "Aritméticos",
+        "description": "Los operadores +, -, *, / y % realizan operaciones matemáticas. La división de enteros descarta la parte decimal.",
+        "code": "fn main() {\n    let (a, b) = (10, 3);\n    println!(\"Suma: {}\", a + b);\n    println!(\"Resta: {}\", a - b);\n    println!(\"Producto: {}\", a * b);\n    println!(\"División: {}\", a / b);\n    println!(\"Resto: {}\", a % b);\n}\n",
+        "expected": "Suma: 13\nResta: 7\nProducto: 30\nDivisión: 3\nResto: 1",
+        "challenge": "Prueba con a = 25 y b = 4."
+      },
+      {
+        "id": "comparacion",
+        "title": "Comparación y lógica",
+        "description": "== y != comparan igualdad; < y > comparan orden. && exige ambas condiciones, || al menos una y ! invierte un booleano.",
+        "code": "fn main() {\n    let edad = 20;\n    let registro = true;\n    println!(\"Mayor: {}\", edad >= 18);\n    println!(\"Acceso: {}\", edad >= 18 && registro);\n    println!(\"Sin registro: {}\", !registro);\n}\n",
+        "expected": "Mayor: true\nAcceso: true\nSin registro: false",
+        "challenge": "Cambia la edad a 16 y predice el resultado."
+      },
+      {
+        "id": "asignacion",
+        "title": "Asignación compuesta",
+        "description": "+=, -= y *= actualizan el valor de una variable mutable utilizando su valor anterior.",
+        "code": "fn main() {\n    let mut puntos = 10;\n    puntos += 5;\n    puntos *= 2;\n    puntos -= 3;\n    println!(\"Puntos: {puntos}\");\n}\n",
+        "expected": "Puntos: 27",
+        "challenge": "Añade una operación de división."
+      }
+    ]
+  },
+  {
+    "id": "condicionales",
+    "title": "Condicionales",
+    "description": "Toma decisiones según los valores de tu programa.",
+    "lessons": [
+      {
+        "id": "if-else",
+        "title": "if, else if y else",
+        "description": "Rust evalúa condiciones booleanas y ejecuta el primer bloque que se cumple. No necesita paréntesis alrededor de la condición.",
+        "code": "fn main() {\n    let nota = 16;\n    if nota >= 18 {\n        println!(\"Excelente\");\n    } else if nota >= 11 {\n        println!(\"Aprobado\");\n    } else {\n        println!(\"Desaprobado\");\n    }\n}\n",
+        "expected": "Aprobado",
+        "challenge": "Prueba notas 9 y 20."
+      },
+      {
+        "id": "if-expresion",
+        "title": "if como expresión",
+        "description": "if también puede devolver un valor. Ambos bloques deben producir tipos compatibles.",
+        "code": "fn main() {\n    let edad = 17;\n    let mensaje = if edad >= 18 {\n        \"Mayor de edad\"\n    } else {\n        \"Menor de edad\"\n    };\n    println!(\"{mensaje}\");\n}\n",
+        "expected": "Menor de edad",
+        "challenge": "Modifica la edad para obtener el otro mensaje."
+      },
+      {
+        "id": "match",
+        "title": "match y rangos",
+        "description": "match compara un valor con patrones. Los casos deben cubrir todas las posibilidades; _ cubre las restantes.",
+        "code": "fn main() {\n    let nivel = 3;\n    let dificultad = match nivel {\n        1 => \"Fácil\",\n        2..=4 => \"Normal\",\n        5 => \"Difícil\",\n        _ => \"Desconocido\",\n    };\n    println!(\"{dificultad}\");\n}\n",
+        "expected": "Normal",
+        "challenge": "Agrega un caso para nivel 6."
+      }
+    ]
+  },
+  {
+    "id": "bucles",
+    "title": "Bucles",
+    "description": "Repite instrucciones con for, while y loop.",
+    "lessons": [
+      {
+        "id": "for",
+        "title": "for y rangos",
+        "description": "for recorre elementos. 1..=5 incluye el 5; 1..5 lo excluye.",
+        "code": "fn main() {\n    for i in 1..=5 {\n        println!(\"Paso {i}\");\n    }\n}\n",
+        "expected": "Paso 1\nPaso 2\nPaso 3\nPaso 4\nPaso 5",
+        "challenge": "Imprime la tabla del 7 del 1 al 10."
+      },
+      {
+        "id": "while",
+        "title": "while",
+        "description": "while repite un bloque mientras una condición sea verdadera. Actualiza el contador para terminar.",
+        "code": "fn main() {\n    let mut cuenta = 3;\n    while cuenta > 0 {\n        println!(\"{cuenta}\");\n        cuenta -= 1;\n    }\n    println!(\"¡Listo!\");\n}\n",
+        "expected": "3\n2\n1\n¡Listo!",
+        "challenge": "Inicia la cuenta en 5."
+      },
+      {
+        "id": "loop",
+        "title": "loop, break y continue",
+        "description": "loop repite indefinidamente hasta break. continue salta el resto de la iteración. break puede devolver un valor.",
+        "code": "fn main() {\n    let mut n = 0;\n    let resultado = loop {\n        n += 1;\n        if n == 2 {\n            continue;\n        }\n        if n == 4 {\n            break n * 10;\n        }\n        println!(\"{n}\");\n    };\n    println!(\"Resultado: {resultado}\");\n}\n",
+        "expected": "1\n3\nResultado: 40",
+        "challenge": "Termina al llegar a 6."
+      }
+    ]
+  },
+  {
+    "id": "colecciones",
+    "title": "Colecciones",
+    "description": "Organiza datos dinámicos con Vec, HashMap y HashSet.",
+    "lessons": [
+      {
+        "id": "vec",
+        "title": "Vectores (Vec)",
+        "description": "Vec permite almacenar una cantidad variable de elementos del mismo tipo. push añade, pop retira el último y get permite consultar sin salir de los límites.",
+        "code": "fn main() {\n    let mut notas = vec![12, 15, 18];\n    notas.push(20);\n    println!(\"{notas:?}\");\n    println!(\"Última: {:?}\", notas.pop());\n    println!(\"Primera: {:?}\", notas.get(0));\n}\n",
+        "expected": "[12, 15, 18, 20]\nÚltima: Some(20)\nPrimera: Some(12)",
+        "challenge": "Añade una nota y consulta un índice inexistente."
+      },
+      {
+        "id": "hashmap",
+        "title": "HashMap: clave y valor",
+        "description": "HashMap asocia claves únicas a valores. get devuelve Option porque es posible que no exista la clave.",
+        "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut precios = HashMap::new();\n    precios.insert(\"pan\", 2);\n    precios.insert(\"leche\", 5);\n    println!(\"Pan: {:?}\", precios.get(\"pan\"));\n    println!(\"Arroz: {:?}\", precios.get(\"arroz\"));\n}\n",
+        "expected": "Pan: Some(2)\nArroz: None",
+        "challenge": "Inserta arroz y consulta su precio."
+      },
+      {
+        "id": "hashset",
+        "title": "HashSet: sin duplicados",
+        "description": "HashSet guarda valores únicos sin garantizar el orden. contains indica si un valor existe.",
+        "code": "use std::collections::HashSet;\n\nfn main() {\n    let nombres = HashSet::from([\"Ana\", \"Luis\", \"Ana\"]);\n    println!(\"Únicos: {}\", nombres.len());\n    println!(\"¿Ana existe? {}\", nombres.contains(\"Ana\"));\n}\n",
+        "expected": "Únicos: 2\n¿Ana existe? true",
+        "challenge": "Añade otro nombre repetido."
+      }
+    ]
+  },
+  {
+    "id": "funciones",
+    "title": "Funciones",
+    "description": "Divide tu programa en unidades reutilizables.",
+    "lessons": [
+      {
+        "id": "parametros",
+        "title": "Parámetros y retorno",
+        "description": "fn declara una función. Los parámetros tienen tipo explícito y -> indica el tipo de retorno. La última expresión sin punto y coma se devuelve.",
+        "code": "fn sumar(a: i32, b: i32) -> i32 {\n    a + b\n}\n\nfn main() {\n    println!(\"Suma: {}\", sumar(3, 7));\n}\n",
+        "expected": "Suma: 10",
+        "challenge": "Crea una función multiplicar."
+      },
+      {
+        "id": "expresiones",
+        "title": "Expresiones y bloques",
+        "description": "Un bloque puede producir un valor. La última expresión no lleva punto y coma si queremos devolver su resultado.",
+        "code": "fn main() {\n    let total = {\n        let precio = 8;\n        let cantidad = 3;\n        precio * cantidad\n    };\n    println!(\"Total: {total}\");\n}\n",
+        "expected": "Total: 24",
+        "challenge": "Añade un descuento dentro del bloque."
+      },
+      {
+        "id": "genericos",
+        "title": "Funciones genéricas",
+        "description": "Un parámetro de tipo T permite reutilizar una función para varios tipos. El límite Display exige que se pueda mostrar con {}.",
+        "code": "use std::fmt::Display;\n\nfn mostrar<T: Display>(valor: T) {\n    println!(\"Valor: {valor}\");\n}\n\nfn main() {\n    mostrar(42);\n    mostrar(\"Rust\");\n    mostrar(true);\n}\n",
+        "expected": "Valor: 42\nValor: Rust\nValor: true",
+        "challenge": "Llama a mostrar con un decimal."
+      }
+    ]
+  },
+  {
+    "id": "memoria",
+    "title": "Memoria y ownership",
+    "description": "Aprende propiedad, préstamos y reglas de vida de los datos sin recolector de basura.",
+    "lessons": [
+      {
+        "id": "ownership",
+        "title": "Propiedad y movimiento",
+        "description": "String posee memoria. Al asignarla a otra variable se mueve la propiedad, no se duplica. clone crea una copia independiente.",
+        "code": "fn main() {\n    let original = String::from(\"Rust\");\n    let dueño = original;\n    let copia = dueño.clone();\n    println!(\"Dueño: {dueño}\");\n    println!(\"Copia: {copia}\");\n    // println!(\"{original}\"); // Error: valor movido\n}\n",
+        "expected": "Dueño: Rust\nCopia: Rust",
+        "challenge": "Descomenta la última línea y lee el error."
+      },
+      {
+        "id": "borrowing",
+        "title": "Referencias y préstamos",
+        "description": "& presta acceso de lectura; &mut permite modificar sin transferir la propiedad. No se pueden usar préstamos mutables y compartidos simultáneamente.",
+        "code": "fn longitud(texto: &str) -> usize {\n    texto.len()\n}\n\nfn agregar(texto: &mut String) {\n    texto.push('!');\n}\n\nfn main() {\n    let mut texto = String::from(\"Hola\");\n    println!(\"Bytes: {}\", longitud(&texto));\n    agregar(&mut texto);\n    println!(\"{texto}\");\n}\n",
+        "expected": "Bytes: 4\nHola!",
+        "challenge": "Agrega otra palabra desde la función agregar."
+      },
+      {
+        "id": "lifetimes",
+        "title": "Lifetimes",
+        "description": "Una anotación de vida 'a relaciona referencias. Aquí el resultado no puede vivir más que el intervalo común en que ambos textos prestados son válidos.",
+        "code": "fn mas_largo<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    let a = String::from(\"Rust\");\n    let b = String::from(\"AnderCode\");\n    println!(\"{}\", mas_largo(&a, &b));\n}\n",
+        "expected": "AnderCode",
+        "challenge": "Cambia los textos y comprueba cuál tiene más bytes."
+      }
+    ]
+  },
+  {
+    "id": "estructuras",
+    "title": "Estructuras y enums",
+    "description": "Modela entidades y comportamiento con tipos propios.",
+    "lessons": [
+      {
+        "id": "struct",
+        "title": "struct y campos",
+        "description": "struct reúne datos relacionados con nombres de campo. Se crea una instancia indicando cada valor.",
+        "code": "struct Usuario {\n    nombre: String,\n    puntos: u32,\n}\n\nfn main() {\n    let usuario = Usuario {\n        nombre: String::from(\"Ana\"),\n        puntos: 100,\n    };\n    println!(\"{}: {}\", usuario.nombre, usuario.puntos);\n}\n",
+        "expected": "Ana: 100",
+        "challenge": "Añade un campo activo de tipo bool."
+      },
+      {
+        "id": "impl",
+        "title": "Métodos con impl",
+        "description": "impl añade métodos a un tipo. &self presta la instancia sin modificarla, y &mut self permitiría modificarla.",
+        "code": "struct Rectangulo {\n    ancho: u32,\n    alto: u32,\n}\n\nimpl Rectangulo {\n    fn area(&self) -> u32 {\n        self.ancho * self.alto\n    }\n}\n\nfn main() {\n    let r = Rectangulo { ancho: 5, alto: 4 };\n    println!(\"Área: {}\", r.area());\n}\n",
+        "expected": "Área: 20",
+        "challenge": "Crea un método perimetro."
+      },
+      {
+        "id": "enum",
+        "title": "enum y variantes",
+        "description": "enum representa una de varias alternativas, incluso con datos asociados. match permite acceder a esos datos.",
+        "code": "enum Estado {\n    Pendiente,\n    Completado(u32),\n}\n\nfn mostrar(estado: Estado) {\n    match estado {\n        Estado::Pendiente => println!(\"Pendiente\"),\n        Estado::Completado(puntos) => println!(\"Completado: {puntos}\"),\n    }\n}\n\nfn main() {\n    mostrar(Estado::Pendiente);\n    mostrar(Estado::Completado(100));\n}\n",
+        "expected": "Pendiente\nCompletado: 100",
+        "challenge": "Agrega la variante Cancelado."
+      }
+    ]
+  },
+  {
+    "id": "errores",
+    "title": "Manejo de errores",
+    "description": "Representa valores ausentes y operaciones que pueden fallar.",
+    "lessons": [
+      {
+        "id": "option",
+        "title": "Option: Some y None",
+        "description": "Option<T> expresa que un valor puede existir (Some) o no (None). match obliga a manejar ambas posibilidades.",
+        "code": "fn buscar(id: u32) -> Option<&'static str> {\n    if id == 1 { Some(\"Ana\") } else { None }\n}\n\nfn main() {\n    for id in [1, 2] {\n        match buscar(id) {\n            Some(nombre) => println!(\"{nombre}\"),\n            None => println!(\"No encontrado\"),\n        }\n    }\n}\n",
+        "expected": "Ana\nNo encontrado",
+        "challenge": "Devuelve otro usuario para el id 2."
+      },
+      {
+        "id": "result",
+        "title": "Result y parse",
+        "description": "Result<T, E> distingue éxito (Ok) de error (Err). parse convierte texto a otro tipo y puede fallar.",
+        "code": "fn main() {\n    for entrada in [\"42\", \"abc\"] {\n        match entrada.parse::<i32>() {\n            Ok(n) => println!(\"Número: {n}\"),\n            Err(_) => println!(\"Entrada inválida: {entrada}\"),\n        }\n    }\n}\n",
+        "expected": "Número: 42\nEntrada inválida: abc",
+        "challenge": "Añade una entrada negativa."
+      },
+      {
+        "id": "propagar",
+        "title": "Propagación con ?",
+        "description": "El operador ? extrae el valor de Ok o retorna el error desde la función. Así evitamos repetir match en cada paso.",
+        "code": "fn sumar(a: &str, b: &str) -> Result<i32, std::num::ParseIntError> {\n    let a = a.parse::<i32>()?;\n    let b = b.parse::<i32>()?;\n    Ok(a + b)\n}\n\nfn main() {\n    match sumar(\"8\", \"7\") {\n        Ok(n) => println!(\"Total: {n}\"),\n        Err(_) => println!(\"No se pudo sumar\"),\n    }\n}\n",
+        "expected": "Total: 15",
+        "challenge": "Cambia 7 por un texto inválido."
+      }
+    ]
+  },
+  {
+    "id": "funcional",
+    "title": "Programación funcional",
+    "description": "Usa funciones como valores y transforma datos de forma declarativa.",
+    "lessons": [
+      {
+        "id": "closures",
+        "title": "Closures",
+        "description": "Una closure es una función anónima que puede capturar variables de su entorno. |x| define sus parámetros.",
+        "code": "fn main() {\n    let factor = 3;\n    let multiplicar = |n: i32| n * factor;\n    println!(\"{}\", multiplicar(4));\n    println!(\"{}\", multiplicar(7));\n}\n",
+        "expected": "12\n21",
+        "challenge": "Cambia el factor a 5."
+      },
+      {
+        "id": "funcion-argumento",
+        "title": "Funciones como argumentos",
+        "description": "Fn representa una función o closure que se puede llamar sin modificar el estado capturado. Aquí aplicamos la operación dos veces.",
+        "code": "fn dos_veces(f: impl Fn(i32) -> i32, numero: i32) -> i32 {\n    f(f(numero))\n}\n\nfn main() {\n    println!(\"{}\", dos_veces(|n| n + 2, 10));\n    println!(\"{}\", dos_veces(|n| n * 2, 10));\n}\n",
+        "expected": "14\n40",
+        "challenge": "Prueba con una operación que reste 1."
+      },
+      {
+        "id": "fold",
+        "title": "Transformar y acumular",
+        "description": "map transforma cada elemento, filter selecciona los que cumplen una condición, y fold combina elementos en un acumulador.",
+        "code": "fn main() {\n    let total = (1..=6)\n        .filter(|n| n % 2 == 0)\n        .map(|n| n * n)\n        .fold(0, |acum, n| acum + n);\n    println!(\"Total: {total}\");\n}\n",
+        "expected": "Total: 56",
+        "challenge": "Calcula la suma de cuadrados de los impares."
+      }
+    ]
+  },
+  {
+    "id": "iteradores",
+    "title": "Iteradores",
+    "description": "Recorre y procesa secuencias sin gestionar índices manualmente.",
+    "lessons": [
+      {
+        "id": "iter",
+        "title": "iter, iter_mut e into_iter",
+        "description": "iter presta elementos, iter_mut los presta de forma mutable e into_iter consume un Vec y entrega sus elementos.",
+        "code": "fn main() {\n    let mut numeros = vec![1, 2, 3];\n    for n in numeros.iter_mut() {\n        *n *= 2;\n    }\n    println!(\"{numeros:?}\");\n    let suma: i32 = numeros.iter().sum();\n    println!(\"Suma: {suma}\");\n    let propios: Vec<_> = numeros.into_iter().collect();\n    println!(\"{propios:?}\");\n}\n",
+        "expected": "[2, 4, 6]\nSuma: 12\n[2, 4, 6]",
+        "challenge": "Triplica los valores en vez de duplicarlos."
+      },
+      {
+        "id": "enumerate-zip",
+        "title": "enumerate y zip",
+        "description": "enumerate añade un índice desde cero; zip combina dos secuencias y se detiene cuando termina la más corta.",
+        "code": "fn main() {\n    let nombres = [\"Ana\", \"Luis\"];\n    let notas = [18, 15];\n    for (i, (nombre, nota)) in nombres.iter().zip(notas).enumerate() {\n        println!(\"{}. {nombre}: {nota}\", i + 1);\n    }\n}\n",
+        "expected": "1. Ana: 18\n2. Luis: 15",
+        "challenge": "Añade otro nombre y su nota."
+      },
+      {
+        "id": "collect",
+        "title": "collect, sum y find",
+        "description": "Los adaptadores como map son perezosos hasta consumir el iterador. collect reúne elementos, sum suma y find devuelve el primer resultado coincidente.",
+        "code": "fn main() {\n    let dobles: Vec<i32> = (1..=5).map(|n| n * 2).collect();\n    let suma: i32 = dobles.iter().sum();\n    let primero = dobles.iter().find(|&&n| n > 6);\n    println!(\"{dobles:?}\");\n    println!(\"Suma: {suma}\");\n    println!(\"Primero mayor que 6: {primero:?}\");\n}\n",
+        "expected": "[2, 4, 6, 8, 10]\nSuma: 30\nPrimero mayor que 6: Some(8)",
+        "challenge": "Busca el primer valor que sea mayor que 8."
+      }
+    ]
+  }
+]

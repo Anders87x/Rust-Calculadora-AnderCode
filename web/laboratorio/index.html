@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111720">
+  <meta name="description" content="Aprende Rust con 39 ejemplos explicados, un editor interactivo y ejecución real de código.">
+  <title>Laboratorio de Rust | AnderCode</title>
+  <link rel="stylesheet" href="/laboratorio.css">
+  <script src="/laboratorio.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Ir al editor</a>
+  <header class="header">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">&lt;/&gt;</span> Ander<span>Code</span></a>
+    <nav aria-label="Navegación principal"><a href="/">Portal</a><a href="/swagger-ui/">API REST</a><a href="https://doc.rust-lang.org/rust-by-example/" target="_blank" rel="noopener noreferrer">Rust by Example ↗</a></nav>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div><p class="overline">CURSO PRÁCTICO · RUST</p><h1>Laboratorio de Rust</h1><p>Aprende los fundamentos, modifica los ejemplos y comprueba qué hace tu código.</p></div>
+      <div class="stats"><span><strong id="topic-count">13</strong> temas</span><span><strong id="lesson-count">39</strong> ejemplos</span><span class="engine">Rust estable · 2024</span></div>
+    </section>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Temario">
+        <div class="sidebar-head"><h2>Temario</h2><label for="search" class="sr-only">Buscar una lección</label><input id="search" type="search" placeholder="Buscar tema o ejemplo…" autocomplete="off"></div>
+        <div id="lessons" class="lessons"><p class="muted">Cargando ejemplos…</p></div>
+      </aside>
+      <section id="workspace" class="workspace" aria-labelledby="lesson-title">
+        <div id="load-error" class="panel" hidden><h2>No se pudo cargar el temario</h2><p>Comprueba que el servidor esté iniciado.</p><button id="retry">Reintentar</button></div>
+        <div id="lesson-view" hidden>
+          <div class="lesson-head">
+            <p class="breadcrumb" id="breadcrumb"></p>
+            <div class="lesson-title-row"><h2 id="lesson-title"></h2><span class="progress" id="progress"></span></div>
+            <p id="description" class="description"></p>
+          </div>
+          <div class="workbench">
+            <section class="panel editor-panel" aria-labelledby="editor-label">
+              <div class="panel-head"><h3 id="editor-label"><span class="file-icon" aria-hidden="true">rs</span> main.rs</h3><div class="actions"><button id="copy" title="Copiar código">Copiar</button><button id="reset" title="Recuperar el código del ejemplo">Restaurar</button><button id="run" class="primary" title="Ejecutar (Ctrl o Cmd + Enter)">▶ Ejecutar</button></div></div>
+              <div class="editor-wrap"><pre id="line-numbers" aria-hidden="true">1</pre><textarea id="editor" aria-label="Código Rust editable" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+              <div class="editor-footer"><span>Ctrl / Cmd + Enter para ejecutar</span><span id="bytes"></span></div>
+            </section>
+            <section class="panel output-panel" aria-labelledby="console-heading">
+              <div class="panel-head"><h3 id="console-heading">Consola de ejecución</h3><span id="status" role="status" class="status">Sin ejecutar</span></div>
+              <div class="console">
+                <p id="console-message" class="muted">Ejecuta el código para ver el resultado real.</p>
+                <div id="stdout-section" hidden><h4>Salida (stdout)</h4><pre id="stdout"></pre></div>
+                <div id="stderr-section" hidden><h4>Diagnósticos (stderr)</h4><pre id="stderr"></pre></div>
+              </div>
+              <div class="output-footer"><a id="playground" href="https://play.rust-lang.org/" target="_blank" rel="noopener noreferrer">Abrir en Rust Playground ↗</a></div>
+            </section>
+          </div>
+          <p class="privacy">Al ejecutar, tu código se envía a <a href="https://play.rust-lang.org/" target="_blank" rel="noopener noreferrer">Rust Playground</a> para compilarse en un entorno remoto. Requiere Internet; no introduzcas contraseñas, claves API ni datos privados. Los ejemplos no requieren librerías externas ni entrada interactiva.</p>
+          <div class="learning">
+            <section class="panel expected-panel"><h3>Salida esperada del ejemplo original</h3><pre id="expected"></pre></section>
+            <section class="panel challenge"><h3>Ahora te toca</h3><p id="challenge"></p><p class="muted">Modifica el código y vuelve a ejecutarlo.</p></section>
+          </div>
+          <div class="lesson-nav"><button id="prev">← Anterior</button><span id="feedback" role="status"></span><button id="next">Siguiente →</button></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>AnderCode · Aprender Rust practicando <a href="/">Volver al portal</a></footer>
+</body>
+</html>

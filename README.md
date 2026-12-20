@@ -4,7 +4,7 @@ Aplicaciones sobre el proyecto original `hola_rust`: una suite de escritorio con
 
 ## Portal principal de AnderCode
 
-El portal web agrupa los ejemplos en seis secciones: calculadora (demo interactiva), Kanban, Pokédex, Chispa, aplicaciones nativas y documentación Swagger. Tiene enlaces rápidos a cada proyecto, diseño adaptable y recursos integrados en el ejecutable. Las vistas del Kanban, Pokédex y escritorio son ilustraciones con datos de ejemplo; la vista de Chispa se generó con el renderizador del propio juego. No requiere cargar imágenes de terceros en la landing.
+El portal web agrupa los ejemplos en siete secciones: laboratorio de Rust, calculadora (demo interactiva), Kanban, Pokédex, Chispa, aplicaciones nativas y documentación Swagger. Tiene enlaces rápidos a cada proyecto, diseño adaptable y recursos integrados en el ejecutable. Las vistas del Kanban, Pokédex y escritorio son ilustraciones con datos de ejemplo; la vista de Chispa se generó con el renderizador del propio juego. No requiere cargar imágenes de terceros en la landing.
 
 El [logotipo oficial de Rust (versión white-outline)](https://github.com/rust-lang/rust-artwork/blob/main/logo/rust-logo-white-outline.svg) se distribuye sin modificaciones bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) y pertenece al Rust Project. Rust es una marca de la Rust Foundation; este portal educativo de AnderCode no es oficial ni está afiliado a ella.
 
@@ -244,6 +244,22 @@ Invoke-RestMethod "http://localhost:3000/api/pokemon/25"
 
 En caso de fallo de PokéAPI, el servidor devuelve HTTP 502 y la interfaz permite reintentar. El módulo tiene pruebas con un servidor HTTP simulado, sin depender de la red pública.
 
+## Laboratorio interactivo de fundamentos de Rust
+
+Abre `http://127.0.0.1:3000/laboratorio` desde el portal (o la dirección que imprima el servidor):
+
+```powershell
+cargo run --no-default-features --features web --bin andercode_web
+```
+
+- 13 temas y 39 programas completos, explicaciones sencillas, salida esperada y retos.
+- Editor editable, búsqueda por tema, restauración, copia y consola de stdout/stderr. Ctrl/Cmd + Enter ejecuta.
+- Los borradores se conservan mientras la pestaña permanece abierta. No se guardan en SQLite ni en el servidor.
+- `POST /api/laboratorio/ejecutar` envía código a Rust Playground (Rust estable, edición 2024). **Nunca se llama a rustc ni a ejecutables del usuario en el servidor.** Requiere Internet y disponibilidad del proveedor; no introducir datos sensibles. No se admite stdin interactivo. Límite de 8 KiB de código, 40 segundos de espera HTTP, 128 KiB de respuesta, dos solicitudes simultáneas y una nueva solicitud por segundo.
+- Diseñado para aprendizaje local. Para exponerlo públicamente, añade autenticación, cuotas por usuario, protección contra abuso y revisa las condiciones del proveedor; los límites globales del ejemplo no sustituyen esas medidas.
+- El catálogo está en `web/laboratorio/lessons.json`; las rutas y el cliente remoto están en `src/web/modules/laboratorio/mod.rs`; Swagger documenta la API.
+- Para verificar todos los ejemplos con Rust local: `node tests/check-rust-examples.cjs` (requiere Node y rustc estable).
+
 ## Chispa: Ruta del Cobre (juego web)
 
 Abre [http://127.0.0.1:3000/juego](http://127.0.0.1:3000/juego) o pulsa **Juego** en el portal principal. Es un escenario original con estilo pixel art y gráficos dibujados en Canvas, sin recursos externos.
@@ -334,6 +350,8 @@ hola_rust/
 │           ├── calculator.rs    # API de la calculadora
 │           ├── juego/          # Página, modelos y API del nivel
 │           │   └── mod.rs
+│           ├── laboratorio/    # Temario y ejecución remota
+│           │   └── mod.rs
 │           ├── pokemon/        # Adaptador HTTP del cliente compartido
 │           │   ├── mod.rs
 │           │   └── controller.rs
@@ -348,10 +366,13 @@ hola_rust/
 │   ├── portal/                 # index.html, styles.css, app.js y assets/
 │   ├── kanban/                 # index.html, styles.css, app.js
 │   ├── pokemon/                # index.html, styles.css, app.js
-│   └── juego/                 # index.html, styles.css, app.js, level.json
+│   ├── juego/                  # index.html, styles.css, app.js, level.json
+│   └── laboratorio/            # index.html, styles.css, app.js, lessons.json
 ├── tests/
 │   ├── juego.test.cjs          # Pruebas de la simulación Canvas
-│   └── portal.test.cjs          # Pruebas de navegación y demo de cálculo
+│   ├── portal.test.cjs          # Pruebas de navegación y demo de cálculo
+│   ├── laboratorio.test.cjs     # Pruebas del temario, editor y API
+│   └── check-rust-examples.cjs  # Compila los 39 ejemplos educativos
 └── data/                       # SQLite local (ignorado por Git)
 ```
 
@@ -372,3 +393,4 @@ cargo test --no-default-features --features web
 La primera orden prueba el motor de cálculo sin dependencias opcionales. Las otras prueban la aplicación de escritorio (navegación y vistas headless, filtros y paginación) y el servidor (incluido el cliente PokéAPI con respuestas simuladas), respectivamente. GitHub Actions también compila ambos ejecutables y verifica las rutas HTTP, Swagger, las operaciones CRUD y la persistencia tras reiniciar el servidor.
 
 Proyecto educativo de **AnderCode**.
+

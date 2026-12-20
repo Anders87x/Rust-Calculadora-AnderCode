@@ -181,3 +181,11 @@ kbd{display:inline-block;padding:2px 6px;margin-right:2px;font:600 11px ui-monos
   .tech-grid{grid-template-columns:1fr}.route-item{gap:7px}.route-item code{font-size:11px}.demo-footer{font-size:10px}.key{height:43px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+
+/* Acceso destacado al laboratorio */
+.lab-index{grid-column:1/-1;border-color:#a76a40;background:#f5a05d12}
+.lab-icon{background:#f5a05d24;color:#f4a05d;font-family:monospace}
+.lab-code{margin:0;padding:24px 20px;background:#111821;color:#edf2f7;font:14px/1.8 Consolas,monospace;overflow-x:auto}
+.lab-output{border-top:1px solid #364453;background:#161f29;padding:14px 20px;color:#89dfb6}
+.lab-output span{font-size:11px;color:#aab6c5}.lab-output pre{margin:4px 0 0;font:13px/1.6 Consolas,monospace}

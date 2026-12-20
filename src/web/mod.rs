@@ -17,6 +17,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let database = Database::initialize(config.database_path.clone())?;
     modules::kanban::initialize(&database)?;
     let pokemon = modules::pokemon::PokemonService::new()?;
+    let playground = modules::laboratorio::Playground::new()?;
 
     let listener = tokio::net::TcpListener::bind(&config.address).await?;
     let address = listener.local_addr()?;
@@ -24,6 +25,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     println!("Base de datos Kanban: {}", config.database_path.display());
     println!("Swagger UI: http://{address}/swagger-ui/");
     println!("Chispa: http://{address}/juego");
-    axum::serve(listener, app::router(database, pokemon)).await?;
+    println!("Laboratorio Rust: http://{address}/laboratorio");
+    axum::serve(listener, app::router(database, pokemon, playground)).await?;
     Ok(())
 }
+
