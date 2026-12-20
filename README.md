@@ -272,9 +272,9 @@ Este ejemplo conecta el navegador con Ollama mediante una API REST en Rust. Usa 
 cargo run --no-default-features --features web --bin andercode_web
 ```
 
-4. Abre [http://127.0.0.1:3000/ollama](http://127.0.0.1:3000/ollama), comprueba la conexión y comienza a conversar.
+4. Abre [http://127.0.0.1:3000/ollama](http://127.0.0.1:3000/ollama), comprueba la conexión y comienza a conversar. Si tenías una conversación de la versión anterior, pulsa **Nuevo chat** para evitar que las respuestas viejas en inglés influyan en el contexto.
 
-La API consulta `GET /api/tags` y utiliza `POST /api/chat` de Ollama con `stream: false` y `think: false`. El frontend espera el resultado completo y muestra el tiempo y tokens cuando están disponibles. Conserva el chat en memoria de la pestaña y envía hasta cinco pares previos más la pregunta actual, dentro de 12 KiB. Los mensajes no se almacenan en SQLite ni se imprimen en los logs del servidor. El modelo tiene contexto de 4096 tokens, límite de generación de 512 tokens y permanece cargado dos minutos tras responder. El primer mensaje puede tardar si el modelo debe cargarse.
+La API consulta `GET /api/tags` y utiliza `POST /api/chat` de Ollama con `stream: false` y `think: false`. Rust añade en cada consulta un mensaje de sistema que solicita español, respuesta directa y salida JSON con el campo `respuesta`, además de `/no_think` para Qwen3. Se utiliza temperatura 0.2 para favorecer consistencia. El backend valida la respuesta estructurada y no muestra texto crudo ni bloques de razonamiento; si el modelo no respeta el formato, indica un error en español. El frontend espera el resultado completo y muestra el tiempo y tokens cuando están disponibles. Conserva el chat en memoria de la pestaña y envía hasta cinco pares previos más la pregunta actual, dentro de 12 KiB. Los mensajes no se almacenan en SQLite ni se imprimen en los logs del servidor. El modelo tiene contexto de 4096 tokens, límite de generación de 512 tokens y permanece cargado dos minutos tras responder. El primer mensaje puede tardar si el modelo debe cargarse.
 
 - `GET /api/ollama/estado`: consulta si Ollama está disponible y si existe el modelo.
 - `POST /api/ollama/chat`: recibe `{"messages":[{"role":"user","content":"Hola"}]}`. Devuelve modelo, texto, duración y tokens.

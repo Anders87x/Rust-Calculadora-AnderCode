@@ -3,6 +3,7 @@
 use std::{sync::Arc, time::{Duration, Instant}};
 use axum::{Json, Router, extract::State, http::{HeaderMap, header}, response::Html, routing::{get, post}};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde_json::{Value, json};
 use tokio::sync::Semaphore;
 use utoipa::{OpenApi, ToSchema};
 use crate::web::shared::error::{ApiError, ErrorBody};
@@ -12,6 +13,16 @@ const CSS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/web/ollama/
 const JS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/web/ollama/app.js"));
 const OLLAMA_URL: &str = "http://127.0.0.1:11434";
 const MODEL: &str = "qwen3:4b";
+// Se añade desde Rust a todas las peticiones, incluso si el navegador usa Swagger.
+const SYSTEM_PROMPT: &str = r#"Eres Qwen, el asistente de inteligencia artificial de AnderCode.
+Responde en español natural, claro y amable, aunque la pregunta esté en otro idioma.
+Si el usuario pide traducir texto, usa el idioma solicitado para la traducción, pero explica en español.
+Da directamente la respuesta final al usuario, sin narrar tus razonamientos, traducciones internas, planes ni análisis.
+Para una pregunta sencilla, basta una respuesta breve. En programación, conserva los nombres de funciones y el código.
+Devuelve exclusivamente un objeto JSON de la forma {"respuesta":"Texto final en español"}. No escribas nada fuera del objeto.
+En "respuesta" incluye solo la respuesta que debe leer el usuario; no repitas la pregunta ni expliques cómo decidiste responder.
+Ejemplo: si te preguntan "¿Cómo te llamas?", devuelve {"respuesta":"¡Hola! Me llamo Qwen. ¿En qué puedo ayudarte?"}.
+/no_think"#;
 const MAX_MESSAGES: usize = 11;
 const MAX_MESSAGE_BYTES: usize = 6 * 1024;
 const MAX_HISTORY_BYTES: usize = 12 * 1024;
@@ -67,17 +78,32 @@ struct ModelTag { name: String }
 #[derive(Serialize)]
 struct ChatRequest<'a> {
     model: &'static str,
-    messages: &'a [ChatMessage],
+    messages: &'a [ProviderMessage],
+    format: Value,
     stream: bool,
     think: bool,
     keep_alive: &'static str,
     options: ChatOptions,
 }
 
+// Tipos internos del proveedor. El rol system nunca forma parte del JSON público del navegador.
+#[derive(Serialize)]
+struct ProviderMessage {
+    role: &'static str,
+    content: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FinalAnswer {
+    respuesta: String,
+}
+
 #[derive(Serialize)]
 struct ChatOptions {
     num_ctx: u32,
     num_predict: u32,
+    temperature: f32,
 }
 
 #[derive(Deserialize)]
@@ -117,6 +143,49 @@ impl ChatInput {
         }
         Ok(())
     }
+}
+
+fn provider_messages(input: &ChatInput) -> Vec<ProviderMessage> {
+    let mut messages = vec![ProviderMessage { role: "system", content: SYSTEM_PROMPT.into() }];
+    // Reutiliza solo las respuestas visibles como ejemplos del formato, no razonamiento interno.
+    for (index, message) in input.messages.iter().enumerate() {
+        let (role, content) = match message.role {
+            ChatRole::User if index + 1 == input.messages.len() => ("user", format!("{}\n/no_think", message.content)),
+            ChatRole::User => ("user", message.content.clone()),
+            ChatRole::Assistant => ("assistant", json!({"respuesta": message.content}).to_string()),
+        };
+        messages.push(ProviderMessage { role, content });
+    }
+    messages
+}
+
+fn final_answer_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": {
+            "respuesta": {
+                "type": "string",
+                "description": "Respuesta final en español natural para el usuario; sin razonamiento, análisis ni etiquetas think."
+            }
+        },
+        "required": ["respuesta"],
+        "additionalProperties": false
+    })
+}
+
+/// No publica texto crudo de Ollama. Algunas versiones incluyen <think> en content;
+/// se descarta únicamente un bloque inicial reconocido y se valida el JSON final.
+fn final_answer(content: &str) -> Option<String> {
+    let mut content = content.trim();
+    if content.starts_with("<think>") || content.starts_with("</think>") {
+        content = content.split_once("</think>")?.1.trim();
+    }
+    let parsed: FinalAnswer = serde_json::from_str(content).ok()?;
+    let answer = parsed.respuesta.trim();
+    if answer.is_empty() || answer.starts_with("<think>") || answer.starts_with("</think>") {
+        return None;
+    }
+    Some(answer.to_owned())
 }
 
 impl OllamaService {
@@ -172,13 +241,15 @@ impl OllamaService {
         input.validate()?;
         let _permit = self.slot.try_acquire().map_err(|_| ApiError::busy())?;
         let start = Instant::now();
+        let messages = provider_messages(&input);
         let request = ChatRequest {
             model: MODEL,
-            messages: &input.messages,
+            messages: &messages,
+            format: final_answer_schema(),
             stream: false,
             think: false,
             keep_alive: "2m",
-            options: ChatOptions { num_ctx: 4096, num_predict: 512 },
+            options: ChatOptions { num_ctx: 4096, num_predict: 512, temperature: 0.2 },
         };
         let response = self.client.post(format!("{}/api/chat", self.base_url))
             .json(&request).send().await.map_err(transport_error)?;
@@ -189,11 +260,21 @@ impl OllamaService {
         if !reply.done || reply.model != MODEL || reply.message.role != "assistant" || reply.message.content.trim().is_empty() {
             return Err(ApiError::bad_gateway("Ollama no devolvió una respuesta completa. Comprueba que Qwen3 esté actualizado y vuelve a intentarlo."));
         }
+        let answer = match final_answer(&reply.message.content) {
+            Some(answer) => answer,
+            None if reply.done_reason.as_deref() == Some("length") => {
+                return Err(ApiError::bad_gateway("La respuesta superó el límite de generación. Intenta con una pregunta más corta."));
+            }
+            None => {
+                log::warn!("Ollama local: no se recibió el formato de respuesta final esperado");
+                return Err(ApiError::bad_gateway("Ollama no devolvió una respuesta final válida. Inicia un nuevo chat o actualiza Ollama si el problema persiste."));
+            }
+        };
         let duration_ms = start.elapsed().as_millis() as u64;
         log::debug!("Ollama local: respuesta completada en {duration_ms} ms");
         Ok(ChatOutput {
             model: MODEL,
-            reply: reply.message.content,
+            reply: answer,
             duration_ms,
             tokens: reply.eval_count,
             truncated: reply.done_reason.as_deref() == Some("length"),
@@ -243,7 +324,7 @@ async fn status(State(service): State<OllamaService>, headers: HeaderMap) -> Res
     service.status().await.map(Json)
 }
 
-/// Envía el historial reciente a qwen3:4b mediante Ollama local.
+/// Envía el historial reciente a qwen3:4b y solicita únicamente la respuesta final en español.
 #[utoipa::path(post, path = "/api/ollama/chat", tag = "Ollama", operation_id = "chatOllama",
     request_body = ChatInput,
     responses(
@@ -264,7 +345,7 @@ async fn chat(State(service): State<OllamaService>, headers: HeaderMap, Json(inp
 
 #[derive(OpenApi)]
 #[openapi(paths(status, chat), components(schemas(ChatRole, ChatMessage, ChatInput, OllamaStatus, ChatOutput)),
-    tags((name = "Ollama", description = "Chat con qwen3:4b en la misma máquina. No requiere API key ni un servicio cloud.")))]
+    tags((name = "Ollama", description = "Chat en español con qwen3:4b en la misma máquina. No requiere API key ni un servicio cloud.")))]
 pub(crate) struct OllamaApi;
 
 pub(crate) fn router(service: OllamaService) -> Router {
@@ -281,7 +362,6 @@ pub(crate) fn router(service: OllamaService) -> Router {
 mod tests {
     use super::*;
     use axum::http::StatusCode;
-    use serde_json::{Value, json};
 
     fn input() -> ChatInput { serde_json::from_value(json!({"messages":[{"role":"user","content":"Hola"}]})).unwrap() }
     fn headers(host: &'static str, origin: Option<&'static str>) -> HeaderMap {
@@ -299,9 +379,15 @@ mod tests {
                     assert_eq!(body["model"], MODEL);
                     assert_eq!(body["stream"], false);
                     assert_eq!(body["think"], false);
-                    assert_eq!(body["messages"][0]["content"], "Hola");
+                    assert_eq!(body["messages"][0]["role"], "system");
+                    assert!(body["messages"][0]["content"].as_str().unwrap().contains("Responde en español"));
+                    assert_eq!(body["messages"][1]["role"], "user");
+                    assert_eq!(body["messages"][1]["content"], "Hola\n/no_think");
+                    assert_eq!(body["format"]["required"], json!(["respuesta"]));
+                    assert_eq!(body["format"]["additionalProperties"], false);
                     assert_eq!(body["options"]["num_ctx"], 4096);
                     assert_eq!(body["options"]["num_predict"], 512);
+                    assert!((body["options"]["temperature"].as_f64().unwrap() - 0.2).abs() < 0.0001);
                     Json(reply)
                 }
             }));
@@ -315,7 +401,7 @@ mod tests {
     #[tokio::test]
     async fn lists_model_and_returns_real_reply_from_provider() {
         let (service, task) = mock(json!({"models":[{"name":"qwen3:4b"}]}),
-            json!({"model":MODEL,"message":{"role":"assistant","content":"¡Hola!","thinking":"No se expone"},"done":true,"eval_count":5,"done_reason":"stop"})).await;
+            json!({"model":MODEL,"message":{"role":"assistant","content":json!({"respuesta":"¡Hola!"}).to_string(),"thinking":"No se expone"},"done":true,"eval_count":5,"done_reason":"stop"})).await;
         let status = service.status().await.unwrap();
         assert!(status.online && status.model_available);
         let result = service.chat(input()).await.unwrap();
@@ -336,7 +422,7 @@ mod tests {
     #[tokio::test]
     async fn router_connects_to_mock_ollama_and_blocks_foreign_origin() {
         let (service, upstream) = mock(json!({"models":[{"name":MODEL}]}),
-            json!({"model":MODEL,"message":{"role":"assistant","content":"Hola desde el modelo"},"done":true,"done_reason":"length"})).await;
+            json!({"model":MODEL,"message":{"role":"assistant","content":json!({"respuesta":"Hola desde el modelo"}).to_string()},"done":true,"done_reason":"length"})).await;
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         let server = tokio::spawn(async move { axum::serve(listener, router(service)).await.unwrap() });
@@ -356,6 +442,40 @@ mod tests {
         assert_eq!(message.status(), StatusCode::FORBIDDEN);
         server.abort();
         upstream.abort();
+    }
+
+    #[test]
+    fn final_answer_does_not_publish_raw_reasoning() {
+        assert_eq!(final_answer(r#"{"respuesta":"¡Hola! Me llamo Qwen."}"#).as_deref(), Some("¡Hola! Me llamo Qwen."));
+        assert_eq!(final_answer(r#"<think>Okay, the user asked...</think>{"respuesta":"Hola."}"#).as_deref(), Some("Hola."));
+        assert!(final_answer("Okay, the user asked a question in Spanish.").is_none());
+        assert!(final_answer("<think>First, I need to respond").is_none());
+        assert!(final_answer(r#"{"respuesta":" "}"#).is_none());
+        assert!(final_answer(r#"{"respuesta":"Hola","thinking":"English reasoning"}"#).is_none());
+        assert!(final_answer(r#"{"respuesta":"<think>English reasoning</think>Hola"}"#).is_none());
+        assert!(final_answer(r#"{"respuesta":"Sin terminar"#).is_none());
+    }
+
+    #[test]
+    fn every_request_has_spanish_prompt_and_history_format() {
+        let input: ChatInput = serde_json::from_value(json!({
+            "messages":[{"role":"user","content":"Hola"},{"role":"assistant","content":"¡Hola!"},{"role":"user","content":"¿Cómo te llamas?"}]
+        })).unwrap();
+        let messages = provider_messages(&input);
+        assert_eq!(messages.len(), 4);
+        assert_eq!(messages[0].role, "system");
+        assert!(messages[0].content.contains("español"));
+        assert_eq!(messages[1].content, "Hola");
+        assert_eq!(messages[2].content, r#"{"respuesta":"¡Hola!"}"#);
+        assert_eq!(messages[3].content, "¿Cómo te llamas?\n/no_think");
+    }
+
+    #[tokio::test]
+    async fn provider_reasoning_without_json_returns_spanish_error() {
+        let (service, task) = mock(json!({"models":[{"name":MODEL}]}),
+            json!({"model":MODEL,"message":{"role":"assistant","content":"Okay, the user asked ..."},"done":true,"done_reason":"stop"})).await;
+        assert_eq!(service.chat(input()).await.unwrap_err().status, StatusCode::BAD_GATEWAY);
+        task.abort();
     }
 
     #[test]
