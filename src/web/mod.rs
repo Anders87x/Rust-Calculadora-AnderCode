@@ -23,6 +23,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     println!("AnderCode Web disponible en http://{address}");
     println!("Base de datos Kanban: {}", config.database_path.display());
     println!("Swagger UI: http://{address}/swagger-ui/");
+    println!("Chispa: http://{address}/juego");
     axum::serve(listener, app::router(database, pokemon)).await?;
     Ok(())
 }

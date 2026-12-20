@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121822">
+  <meta name="description" content="Chispa: Ruta del Cobre, un juego original de plataformas de AnderCode.">
+  <title>Chispa · Ruta del Cobre | AnderCode</title>
+  <link rel="stylesheet" href="/juego.css">
+  <script src="/juego.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="shell nav">
+    <a class="brand" href="/"><span class="brand-mark">&lt;/&gt;</span> Ander<span>Code</span></a>
+    <nav aria-label="Navegación"><a href="/">Inicio</a><a href="/kanban">Kanban</a><a href="/pokemon">Pokédex</a><a href="/swagger-ui/">Swagger API</a></nav>
+  </div></header>
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <p class="eyebrow">ARCADE ANDERCODE</p>
+        <h1>Chispa<span>: Ruta del Cobre</span></h1>
+        <p>Guía a un pequeño robot explorador por el desierto, recupera cristales y activa la baliza al final del camino.</p>
+      </div>
+      <a class="back" href="/">← Volver al portal</a>
+    </div>
+    <section class="arcade" aria-label="Juego de plataformas">
+      <div class="hud">
+        <div><span>NIVEL</span><strong>01 <small>Ruta del Cobre</small></strong></div>
+        <div><span>CRISTALES</span><strong id="crystals">0 / 25</strong></div>
+        <div><span>ENERGÍA</span><strong id="lives">3 / 3</strong></div>
+        <div><span>PUNTOS</span><strong id="score">0000</strong></div>
+        <div class="progress"><span>AVANCE <b id="progress-label">0%</b></span><progress id="progress" max="100" value="0"></progress></div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="game" width="960" height="480" tabindex="0" aria-label="Escenario del juego. Usa las flechas izquierda y derecha y espacio para saltar."></canvas>
+        <div class="overlay" id="overlay">
+          <div class="overlay-inner">
+            <p class="eyebrow" id="overlay-kicker">NIVEL 01</p>
+            <h2 id="overlay-title">Preparando el viaje</h2>
+            <p id="overlay-text" role="status" aria-live="polite">Cargando el escenario desde nuestro servidor Rust…</p>
+            <button class="primary" id="overlay-action" type="button" disabled>Jugar</button>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="mode">Modo
+          <select id="mode"><option value="classic">Exploración</option><option value="runner">Carrera automática</option></select>
+        </label>
+        <div class="actions"><button type="button" id="pause" disabled>Pausar</button><button type="button" id="restart" disabled>Reiniciar</button></div>
+        <span class="record">Récord local: <strong id="best">0</strong></span>
+      </div>
+      <div class="touch" aria-label="Controles táctiles">
+        <div class="direction"><button class="touch-key" data-input="left" type="button" aria-label="Izquierda">←</button><button class="touch-key" data-input="right" type="button" aria-label="Derecha">→</button></div>
+        <button class="touch-key jump" data-input="jump" type="button">Saltar ↑</button>
+      </div>
+    </section>
+    <section class="info">
+      <article><h2>Cómo jugar</h2><div class="key-row"><span><kbd>←</kbd> <kbd>→</kbd> Caminar</span><span><kbd>Espacio</kbd> Saltar</span><span><kbd>P</kbd> Pausa</span><span><kbd>R</kbd> Reiniciar</span></div><p>Salta sobre los drones para desactivarlos; evita púas y precipicios. En carrera automática, Chispa corre sola y tú controlas el salto.</p></article>
+      <article><h2>Un ejemplo de Rust + Canvas</h2><p>Axum entrega el escenario, su geometría y la página. JavaScript controla la física, las colisiones y el dibujo en Canvas; no requiere servicios externos.</p><a href="/swagger-ui/">Ver API del juego en Swagger →</a></article>
+    </section>
+    <noscript><p>Activa JavaScript para poder jugar.</p></noscript>
+  </main>
+  <footer class="shell">AnderCode · Proyecto educativo de Rust</footer>
+</body>
+</html>

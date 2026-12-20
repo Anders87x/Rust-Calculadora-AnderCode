@@ -4,7 +4,7 @@ use axum::{Router, extract::DefaultBodyLimit};
 
 use super::{
     docs,
-    modules::{calculator, kanban, pokemon, portal},
+    modules::{calculator, juego, kanban, pokemon, portal},
     shared::database::Database,
 };
 
@@ -14,6 +14,7 @@ pub(super) fn router(database: Database, pokemon_service: pokemon::PokemonServic
         .merge(calculator::router())
         .merge(kanban::router(database))
         .merge(pokemon::router(pokemon_service))
+        .merge(juego::router())
         .merge(docs::router())
         .layer(DefaultBodyLimit::max(16 * 1024))
 }

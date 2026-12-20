@@ -1,6 +1,6 @@
 # AnderCode — Rust 🦀
 
-Aplicaciones sobre el proyecto original `hola_rust`: una suite de escritorio con egui/eframe y un portal con Axum/Tokio. Ambas interfaces reutilizan el motor de cálculo y el cliente de PokéAPI en Rust. El portal incluye además un Kanban con SQLite. La aplicación de escritorio no requiere tecnologías web.
+Aplicaciones sobre el proyecto original `hola_rust`: una suite de escritorio con egui/eframe y un portal con Axum/Tokio. Ambas interfaces reutilizan el motor de cálculo y el cliente de PokéAPI en Rust. El portal incluye además un Kanban con SQLite y un juego de plataformas original. La aplicación de escritorio no requiere tecnologías web.
 
 ## Aplicación de escritorio
 
@@ -215,6 +215,27 @@ Invoke-RestMethod "http://localhost:3000/api/pokemon/25"
 
 En caso de fallo de PokéAPI, el servidor devuelve HTTP 502 y la interfaz permite reintentar. El módulo tiene pruebas con un servidor HTTP simulado, sin depender de la red pública.
 
+## Chispa: Ruta del Cobre (juego web)
+
+Abre [http://127.0.0.1:3000/juego](http://127.0.0.1:3000/juego) o pulsa **Juego** en el portal principal. Es un escenario original con estilo pixel art y gráficos dibujados en Canvas, sin recursos externos.
+
+- Exploración: flechas izquierda/derecha (o A/D) para caminar y Espacio (o W/flecha arriba) para saltar.
+- Carrera automática: el robot avanza continuamente y tú controlas el salto.
+- Cristales, drones, púas, precipicios, tres vidas, punto de control, meta, pausa (P/Escape) y reinicio (R).
+- Controles táctiles y récord por modo guardado en localStorage del navegador. Las puntuaciones son locales, no se envían al servidor.
+- Rust/Axum sirve la página y la configuración tipada del nivel desde `GET /api/juego/nivel`; JavaScript ejecuta física, renderizado y colisiones en Canvas con paso fijo a 120 Hz. Una vez cargado el nivel, se puede jugar sin conexión al servidor; volver a cargar la página sí requiere que el servidor esté disponible.
+- El nivel vive en `web/juego/level.json`; se incluye en el ejecutable con `include_str!`. El endpoint tiene documentación Swagger.
+
+```powershell
+cargo run --no-default-features --features web --bin andercode_web
+```
+
+Pruebas de la simulación (Node.js, opcional para desarrollo, no requerido para jugar):
+
+```powershell
+node --test tests/juego.test.cjs
+```
+
 ## Documentación OpenAPI + Swagger UI
 
 La documentación se genera en Rust mediante `utoipa` y se visualiza con Swagger UI. Desde el portal principal y el tablero Kanban encontrarás el enlace **Swagger API**.
@@ -223,7 +244,7 @@ La documentación se genera en Rust mediante `utoipa` y se visualiza con Swagger
 - Acceso corto: [http://127.0.0.1:3000/swagger](http://127.0.0.1:3000/swagger)
 - Especificación OpenAPI JSON: [http://127.0.0.1:3000/api-docs/openapi.json](http://127.0.0.1:3000/api-docs/openapi.json)
 
-Incluye las operaciones de Kanban, calculadora, Pokédex e información del proyecto. Selecciona un método, pulsa **Try it out**, introduce los parámetros o el JSON y pulsa **Execute**. Las operaciones de escritura de Kanban modifican la base de datos real, así que utiliza tareas de prueba.
+Incluye las operaciones de Kanban, calculadora, Pokédex, juego e información del proyecto. Selecciona un método, pulsa **Try it out**, introduce los parámetros o el JSON y pulsa **Execute**. Las operaciones de escritura de Kanban modifican la base de datos real, así que utiliza tareas de prueba.
 
 La documentación se declara junto a cada handler mediante `#[utoipa::path(...)]` y los modelos mediante `#[derive(ToSchema)]`. Al añadir o modificar un endpoint, actualiza sus atributos y recompila el servidor. Swagger UI se incluye mediante la característica `vendored` de `utoipa-swagger-ui`, evitando la descarga de sus recursos desde una CDN durante la ejecución.
 
@@ -277,6 +298,8 @@ hola_rust/
 │           ├── mod.rs
 │           ├── portal.rs
 │           ├── calculator.rs    # API de la calculadora
+│           ├── juego/          # Página, modelos y API del nivel
+│           │   └── mod.rs
 │           ├── pokemon/        # Adaptador HTTP del cliente compartido
 │           │   ├── mod.rs
 │           │   └── controller.rs
@@ -290,7 +313,10 @@ hola_rust/
 ├── web/
 │   ├── portal/                 # index.html, styles.css, app.js
 │   ├── kanban/                 # index.html, styles.css, app.js
-│   └── pokemon/                # index.html, styles.css, app.js
+│   ├── pokemon/                # index.html, styles.css, app.js
+│   └── juego/                 # index.html, styles.css, app.js, level.json
+├── tests/
+│   └── juego.test.cjs          # Pruebas de la simulación Canvas
 └── data/                       # SQLite local (ignorado por Git)
 ```
 

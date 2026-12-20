@@ -69,6 +69,10 @@ El catálogo nativo calcula las columnas y filas a partir del espacio disponible
 
 Cada ejemplo tiene una función de presentación propia. Para registrar un nuevo ejemplo de escritorio, añade su vista y estado, una variante en `Screen` y su acceso desde la navegación y las tarjetas del inicio. Las pruebas headless ejecutan los layouts de egui con datos locales, sin realizar consultas de Internet. Las pruebas del cliente PokéAPI levantan una API HTTP simulada en las pruebas web.
 
+## Juego web: Chispa
+
+`src/web/modules/juego/mod.rs` registra HTML, CSS, JS y la API `GET /api/juego/nivel`, cuya respuesta usa modelos Rust con Serde y ToSchema. La geometría y entidades originales están en `web/juego/level.json`, incorporado al binario mediante `include_str!`. La validación del mapa se comprueba con una prueba Rust. El cliente Canvas ejecuta la simulación con paso fijo de 1/120 s, separada del renderizado; usa eventos de teclado y puntero, interrumpe la partida cuando la pestaña pierde foco y no consulta al servidor en cada fotograma. Las pruebas de física se ejecutan con `node --test tests/juego.test.cjs`. Las puntuaciones solo se guardan localmente en el navegador; no hay clasificación compartida ni cambios a SQLite.
+
 ## Logs y diagnóstico
 
 `src/logging.rs` configura `env_logger` sobre la fachada `log` una vez al iniciar cada binario. Los niveles INFO, DEBUG, WARN y ERROR se seleccionan mediante `RUST_LOG`, sin modificar las vistas. La aplicación registra navegación, consultas HTTP y tiempos de respuesta, fallos y reintentos de imágenes. Los eventos de imágenes y paginación se registran en cambios de estado, no en cada frame. En Windows, la característica `console` permite conservar la consola de diagnóstico en release; el ejecutable normal permanece sin consola. El núcleo de calculadora sigue sin dependencias opcionales.

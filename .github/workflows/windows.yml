@@ -16,6 +16,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Preparar Rust estable
         run: rustup update stable
+      - name: Preparar Node.js para probar el juego
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pruebas del juego de plataformas
+        run: node --test tests/juego.test.cjs
       - name: Pruebas del motor sin dependencias opcionales
         run: cargo +stable test --no-default-features
       - name: Pruebas unitarias de escritorio
@@ -51,7 +57,7 @@ jobs:
             if (-not $ready) { throw "El servidor no inició" }
             $page = Invoke-WebRequest "http://127.0.0.1:38080/"
             if ($page.StatusCode -ne 200 -or $page.Content -notmatch "Calculadora AnderCode") { throw "Landing incorrecta" }
-            if ($page.Content -notmatch 'href="/kanban"' -or $page.Content -notmatch 'href="/swagger-ui/"' -or $page.Content -notmatch 'href="/pokemon"') { throw "Enlaces del portal incorrectos" }
+            if ($page.Content -notmatch 'href="/kanban"' -or $page.Content -notmatch 'href="/swagger-ui/"' -or $page.Content -notmatch 'href="/pokemon"' -or $page.Content -notmatch 'href="/juego"') { throw "Enlaces del portal incorrectos" }
             foreach ($asset in @("styles.css", "app.js")) {
               if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso no disponible" }
             }
@@ -68,6 +74,13 @@ jobs:
             foreach ($asset in @("pokemon.css", "pokemon.js")) {
               if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso Pokédex no disponible" }
             }
+            $gamePage = Invoke-WebRequest "http://127.0.0.1:38080/juego"
+            if ($gamePage.StatusCode -ne 200 -or $gamePage.Content -notmatch "Chispa") { throw "Juego incorrecto" }
+            foreach ($asset in @("juego.css", "juego.js")) {
+              if ((Invoke-WebRequest "http://127.0.0.1:38080/$asset").StatusCode -ne 200) { throw "Recurso del juego no disponible" }
+            }
+            $level = Invoke-RestMethod "http://127.0.0.1:38080/api/juego/nivel"
+            if ($level.id -ne 1 -or $level.width -ne 4920 -or $level.crystals.Count -ne 25) { throw "Nivel del juego incorrecto" }
             # Los casos válidos se prueban con PokéAPI simulada durante cargo test.
             $invalidPokemon = Invoke-WebRequest "http://127.0.0.1:38080/api/pokemon/151" -SkipHttpErrorCheck
             if ($invalidPokemon.StatusCode -ne 404) { throw "Límite de Pokédex incorrecto" }
@@ -84,6 +97,7 @@ jobs:
             if (-not $spec.paths.'/api/kanban/tareas'.get -or -not $spec.paths.'/api/kanban/tareas'.post -or -not $spec.paths.'/api/kanban/tareas/{id}'.put -or -not $spec.paths.'/api/kanban/tareas/{id}'.delete -or -not $spec.paths.'/api/kanban/tareas/{id}/estado'.patch) { throw "Documentación de Kanban incompleta" }
             if (-not $spec.paths.'/api/calcular'.post -or -not $spec.paths.'/api/proyecto'.get) { throw "Documentación de proyecto incompleta" }
             if (-not $spec.paths.'/api/pokemon'.get -or -not $spec.paths.'/api/pokemon/{id}'.get) { throw "Documentación Pokédex incompleta" }
+            if (-not $spec.paths.'/api/juego/nivel'.get) { throw "Documentación del juego incompleta" }
             $api = "http://127.0.0.1:38080/api/kanban/tareas"
             $body = @{title="Tarea CI"; description="Prueba SQLite"; priority="medium"; status="todo"} | ConvertTo-Json
             $task = Invoke-RestMethod $api -Method Post -ContentType "application/json" -Body $body
